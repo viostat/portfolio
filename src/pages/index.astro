@@ -1,0 +1,201 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import { profile, projects, awards, roles, skills } from '../data/content.ts';
+---
+
+<Layout title="Aidan Can Erguner — Builder & Engineer">
+  <Nav />
+
+  <main id="top" class="mx-auto max-w-content px-6 md:px-10">
+    <!-- HERO -->
+    <section class="flex min-h-dvh flex-col justify-center pt-28 pb-20">
+      <p class="reveal font-mono text-xs uppercase tracking-[0.25em] text-accent-soft">
+        {profile.location}
+      </p>
+      <h1
+        class="reveal mt-6 font-display text-[clamp(2.75rem,11vw,10rem)] font-black leading-[0.88] tracking-tightest"
+        style="transition-delay:60ms"
+      >
+        Aidan Can<br />Erguner
+      </h1>
+      <p
+        class="reveal mt-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl"
+        style="transition-delay:120ms"
+      >
+        {profile.tagline}
+      </p>
+      <div
+        class="reveal mt-10 flex flex-wrap items-center gap-4"
+        style="transition-delay:180ms"
+      >
+        <a
+          href="#work"
+          class="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white transition-transform hover:-translate-y-0.5"
+        >
+          View Work
+          <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+        </a>
+        <a
+          href={profile.cv}
+          download
+          class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg transition-colors hover:border-accent hover:text-accent-soft"
+        >
+          Download CV
+        </a>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work" class="scroll-mt-24 border-t border-line py-20 md:py-28">
+      <div class="flex items-baseline justify-between">
+        <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
+          <span class="text-accent">01</span> / Selected Work
+        </h2>
+        <span class="font-mono text-xs text-faint">{projects.length} projects</span>
+      </div>
+
+      <div class="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+        {
+          projects.map((p) => (
+            <article
+              class="reveal group flex flex-col bg-surface p-7 transition-colors hover:bg-raised md:p-9"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">
+                  {p.kind}
+                </span>
+                <span class="font-mono text-xs text-faint">{p.year}</span>
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-semibold leading-tight tracking-tight text-fg md:text-[1.65rem]">
+                {p.title}
+              </h3>
+              <p class="mt-3 flex-1 text-sm leading-relaxed text-muted">{p.blurb}</p>
+              <ul class="mt-6 flex flex-wrap gap-2">
+                {p.tags.map((t) => (
+                  <li class="rounded-full border border-line px-3 py-1 font-mono text-[0.68rem] text-faint transition-colors group-hover:border-accent/40 group-hover:text-muted">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="scroll-mt-24 border-t border-line py-20 md:py-28">
+      <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
+        <span class="text-accent">02</span> / About
+      </h2>
+
+      <div class="mt-10 grid gap-12 md:grid-cols-[280px_1fr] md:gap-16">
+        <div class="reveal">
+          <div class="relative mx-auto w-full max-w-[280px]">
+            <div class="absolute -inset-3 -z-10 rounded-2xl border border-line"></div>
+            <img
+              src="/aidan.jpg"
+              alt="Portrait of Aidan Can Erguner"
+              width="280"
+              height="350"
+              loading="lazy"
+              class="w-full rounded-xl border border-line object-cover grayscale transition-all duration-500 hover:grayscale-0"
+            />
+          </div>
+        </div>
+
+        <div class="reveal" style="transition-delay:100ms">
+          {profile.about.map((para) => (
+            <p class="mb-5 text-base leading-relaxed text-muted md:text-lg">{para}</p>
+          ))}
+
+          <div class="mt-8 grid gap-8 sm:grid-cols-2">
+            <div>
+              <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">
+                Leadership
+              </h3>
+              <ul class="mt-4 space-y-2">
+                {roles.map((r) => (
+                  <li class="text-sm leading-relaxed text-muted">{r}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">
+                Toolkit
+              </h3>
+              <ul class="mt-4 flex flex-wrap gap-2">
+                {skills.map((s) => (
+                  <li class="rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-muted">
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECOGNITION -->
+    <section id="recognition" class="scroll-mt-24 border-t border-line py-20 md:py-28">
+      <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
+        <span class="text-accent">03</span> / Recognition
+      </h2>
+
+      <ul class="mt-10 divide-y divide-line border-y border-line">
+        {
+          awards.map((a) => (
+            <li class="reveal group flex flex-col gap-2 py-6 transition-colors hover:bg-surface/60 sm:flex-row sm:items-center sm:justify-between sm:px-2">
+              <div class="flex items-baseline gap-4">
+                <span class="font-mono text-xs text-accent">{a.year}</span>
+                <span class="font-display text-lg font-semibold tracking-tight text-fg md:text-xl">
+                  {a.title}
+                </span>
+              </div>
+              <span class="pl-10 text-sm text-muted sm:pl-0 sm:text-right">{a.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="scroll-mt-24 border-t border-line py-20 md:py-32">
+      <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
+        <span class="text-accent">04</span> / Contact
+      </h2>
+      <p
+        class="reveal mt-8 max-w-3xl font-display text-[clamp(2rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-tightest"
+      >
+        Let&rsquo;s build<br />something measurable.
+      </p>
+      <div class="reveal mt-10 flex flex-wrap items-center gap-4" style="transition-delay:80ms">
+        <a
+          href={`mailto:${profile.email}`}
+          class="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white transition-transform hover:-translate-y-0.5"
+        >
+          {profile.email}
+          <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+        </a>
+        <a
+          href={profile.cv}
+          download
+          class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg transition-colors hover:border-accent hover:text-accent-soft"
+        >
+          Download CV
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line">
+    <div
+      class="mx-auto flex max-w-content flex-col gap-2 px-6 py-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between md:px-10"
+    >
+      <span>&copy; {new Date().getFullYear()} Aidan Can Erguner</span>
+      <span>Istanbul, Turkey</span>
+    </div>
+  </footer>
+</Layout>

@@ -1,0 +1,40 @@
+---
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#about', label: 'About' },
+  { href: '#recognition', label: 'Recognition' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="fixed inset-x-0 top-0 z-40">
+  <nav
+    class="mx-auto flex max-w-content items-center justify-between px-6 py-5 md:px-10"
+  >
+    <a
+      href="#top"
+      class="font-mono text-sm font-medium tracking-tight text-fg transition-colors hover:text-accent-soft"
+    >
+      AE<span class="text-accent">.</span>
+    </a>
+    <ul class="hidden items-center gap-8 md:flex">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="font-mono text-xs uppercase tracking-widest text-muted transition-colors hover:text-fg"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a
+      href="#contact"
+      class="font-mono text-xs uppercase tracking-widest text-fg transition-colors hover:text-accent-soft md:hidden"
+      >Contact</a
+    >
+  </nav>
+</header>
