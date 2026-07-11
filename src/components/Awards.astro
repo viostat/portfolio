@@ -26,15 +26,15 @@ const fallback: Record<string, string> = { mit: 'MIT', harvard: 'H', first: 'FRC
             class="reveal group flex items-start gap-5 bg-ink p-7 transition-colors hover:bg-raised md:p-9"
             style={`transition-delay:${i * 70}ms`}
           >
-            <div class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-ink md:h-16 md:w-16">
-              <span class="font-display text-sm font-bold text-faint">{fallback[a.org]}</span>
+            <div class="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-ink md:h-24 md:w-24">
+              <span class="font-display text-base font-bold text-faint">{fallback[a.org]}</span>
               <img
                 src={`/logos/${a.org}.png`}
                 alt={`${a.orgLabel} logo`}
-                width="64"
-                height="64"
+                width="96"
+                height="96"
                 loading="lazy"
-                class="absolute inset-0 h-full w-full bg-ink object-contain p-2"
+                class="absolute inset-0 h-full w-full bg-ink object-contain p-1.5"
                 onerror="this.remove()"
               />
             </div>
