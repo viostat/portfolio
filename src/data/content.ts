@@ -118,9 +118,10 @@ export const awards: Award[] = [
     orgLabel: 'Harvard',
   },
   {
-    title: 'FRC Engineering Inspiration Award',
-    detail: 'San Francisco Regional & Houston World Championship',
-    year: '2022',
+    title: 'FRC Regional Champion',
+    detail:
+      'Mechanical & CAD Team Captain, X-SHARC #6838 · Bosphorus & Haliç Regional wins · 4× Houston Worlds qualifier',
+    year: '2021–25',
     org: 'first',
     orgLabel: 'FIRST Robotics',
   },
