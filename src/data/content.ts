@@ -85,6 +85,14 @@ export const projects: Project[] = [
     year: '2024',
     kind: 'Simulation',
   },
+  {
+    title: 'Approximating the Perimeter of an Ellipse',
+    blurb:
+      'Benchmarked ways to approximate an ellipse’s perimeter — the exact elliptic-integral form, Ramanujan formulas, series, and numerical methods (Simpson, trapezoid, polygon) — against an AGM-based “true” value.',
+    tags: ['Python', 'Numerical Methods', 'Mathematics'],
+    year: '2025',
+    kind: 'Numerical study',
+  },
 ];
 
 export type Award = {
