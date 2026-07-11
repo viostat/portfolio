@@ -66,6 +66,9 @@ const { title, description = 'Aidan Can Erguner — builder, engineer, and IBDP 
     </style>
 
     <script>
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll reveal
       const io = new IntersectionObserver(
         (entries) => {
           for (const e of entries) {
@@ -78,6 +81,54 @@ const { title, description = 'Aidan Can Erguner — builder, engineer, and IBDP 
         { threshold: 0.12 }
       );
       document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Count-up metrics
+      function countUp(el: HTMLElement) {
+        const target = parseFloat(el.dataset.count || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        if (reduced) {
+          el.textContent = target.toFixed(decimals);
+          return;
+        }
+        const duration = 1500;
+        const start = performance.now();
+        function tick(now: number) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * eased).toFixed(decimals);
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = target.toFixed(decimals);
+        }
+        requestAnimationFrame(tick);
+      }
+      const counters = document.querySelectorAll<HTMLElement>('.count');
+      const cio = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              countUp(e.target as HTMLElement);
+              cio.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.6 }
+      );
+      counters.forEach((el) => cio.observe(el));
+
+      // Subtle magnetic buttons (pointer devices only)
+      if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll<HTMLElement>('.magnetic').forEach((el) => {
+          el.addEventListener('mousemove', (ev) => {
+            const r = el.getBoundingClientRect();
+            const x = ev.clientX - r.left - r.width / 2;
+            const y = ev.clientY - r.top - r.height / 2;
+            el.style.transform = `translate(${x * 0.15}px, ${y * 0.22}px)`;
+          });
+          el.addEventListener('mouseleave', () => {
+            el.style.transform = '';
+          });
+        });
+      }
     </script>
   </body>
 </html>

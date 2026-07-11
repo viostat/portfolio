@@ -1,0 +1,71 @@
+---
+// Animated projectile-trajectory motif — a nod to the airsoft-BB IA:
+// dashed "vacuum" parabola vs. the solid drag-model curve.
+---
+<figure class="hero-figure relative aspect-[4/3] w-full max-w-[440px]" aria-hidden="true">
+  <svg viewBox="0 0 400 300" fill="none" class="h-full w-full overflow-visible">
+    <!-- axes -->
+    <line x1="40" y1="20" x2="40" y2="250" stroke="currentColor" stroke-width="1" class="text-line" />
+    <line x1="40" y1="250" x2="380" y2="250" stroke="currentColor" stroke-width="1" class="text-line" />
+    <!-- ticks -->
+    {Array.from({ length: 6 }).map((_, i) => (
+      <line x1={40 + (i + 1) * 55} y1="250" x2={40 + (i + 1) * 55} y2="255" stroke="currentColor" stroke-width="1" class="text-line" />
+    ))}
+
+    <!-- vacuum baseline (drag-free), dashed + faint -->
+    <path d="M40,250 Q210,20 380,250" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" class="text-faint" />
+
+    <!-- drag model (accent), self-drawing -->
+    <path id="drag-curve" d="M40,250 C120,60 215,110 300,250" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" />
+
+    <!-- markers -->
+    <circle cx="40" cy="250" r="4" fill="#3b82f6" />
+    <circle class="impact-dot" cx="300" cy="250" r="4" fill="#3b82f6" />
+    <circle cx="380" cy="250" r="3" fill="currentColor" class="text-faint" />
+  </svg>
+
+  <figcaption class="pointer-events-none absolute left-[11%] top-[6%] font-mono text-[0.62rem] uppercase tracking-widest text-faint">
+    trajectory · drag vs. vacuum
+  </figcaption>
+</figure>
+
+<style>
+  #drag-curve {
+    stroke-dasharray: 620;
+    stroke-dashoffset: 620;
+    animation: draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+  }
+  .impact-dot {
+    opacity: 0;
+    animation: pop 0.4s ease-out 2.3s forwards;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .impact-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #drag-curve {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    .impact-dot {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

@@ -12,12 +12,45 @@ export const profile = {
   ],
 };
 
+export type Metric = {
+  value: number;
+  decimals: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+};
+
+// Strongest achievement + technical results, folded into one proof strip.
+export const metrics: Metric[] = [
+  { value: 1, decimals: 0, suffix: 'st', label: 'in Turkey — MIT EWB ’26 (Individual & Team)' },
+  { value: 4, decimals: 0, suffix: '×', label: 'FIRST Robotics World Championships' },
+  { value: 0.9, decimals: 1, suffix: 'mm', label: 'Max error — airsoft trajectory model (RK4)' },
+  { value: 0.998, decimals: 3, prefix: 'R² ', suffix: '', label: 'Young’s modulus experiment fit' },
+];
+
+// Skills + themes as a moving design element.
+export const marquee = [
+  'Python',
+  'Java',
+  'JavaScript',
+  'MySQL',
+  'SolidWorks',
+  'Onshape',
+  'Numerical Methods',
+  'Differential Equations',
+  'Monte Carlo',
+  'CAD',
+  'Robotics',
+  'Simulation',
+];
+
 export type Project = {
   title: string;
   blurb: string;
   tags: string[];
   year: string;
   kind: string;
+  featured?: boolean;
 };
 
 export const projects: Project[] = [
