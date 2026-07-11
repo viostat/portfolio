@@ -1,13 +1,13 @@
 export const profile = {
   name: 'Aidan Can Erguner',
-  role: 'Builder · Engineer · IBDP Student',
+  role: 'Builder · Engineer',
   location: 'Istanbul, Turkey',
   email: 'aidan.erguner@gmail.com',
   cv: '/Aidan-Can-Erguner-CV.pdf',
   tagline:
     'I build things I can measure, test, and improve — at the intersection of mathematics, physics, and computer science.',
   about: [
-    'I\u2019m an IB Diploma student who loves to build. Over my high-school years I\u2019ve channelled that into FIRST Robotics — as Captain of the Mechanical & CAD teams and, more recently, a Youth Mentor — turning design ideas into real robots that won national and international awards.',
+    'I love to build. Over my high-school years I\u2019ve channelled that into FIRST Robotics — as Captain of the Mechanical & CAD teams and, more recently, a Youth Mentor — turning design ideas into real robots that won national and international awards.',
     'Away from the workshop, I create personal projects that weave together my passion for maths, physics, and computer science: numerical models, simulations, and tools I can validate against real data.',
   ],
 };
@@ -74,17 +74,17 @@ export const projects: Project[] = [
     title: 'Modelling an Airsoft BB\u2019s Trajectory',
     blurb:
       'A multi-stage flight model under aerodynamic drag: an analytical closed-form ODE solution validated against a self-coded RK4 integrator to sub-millimetre accuracy over 30 m.',
-    tags: ['Python', 'Numerical Methods', 'Math AA HL'],
+    tags: ['Python', 'Numerical Methods', 'Mathematics'],
     year: '2025',
-    kind: 'Research / IA',
+    kind: 'Research',
   },
   {
     title: 'Young\u2019s Modulus via Cantilever Deflection',
     blurb:
       'An experiment using the Euler\u2013Bernoulli beam model with photographic deflection analysis and linear regression (R\u00b2 = 0.998), yielding E = 206 \u00b1 23 GPa — within 3.1% of literature.',
-    tags: ['Experiment', 'Regression', 'Physics HL'],
+    tags: ['Experiment', 'Regression', 'Physics'],
     year: '2025',
-    kind: 'Research / IA',
+    kind: 'Research',
   },
   {
     title: 'StockPath Lab',

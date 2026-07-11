@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
-import HeroFigure from '../components/HeroFigure.astro';
 import Metrics from '../components/Metrics.astro';
 import Marquee from '../components/Marquee.astro';
 import { profile, projects, awards, roles } from '../data/content.ts';
@@ -17,11 +16,11 @@ const [featured, ...rest] = projects;
     <div
       class="mx-auto flex min-h-dvh max-w-content flex-col justify-center px-6 pt-28 pb-16 md:px-10"
     >
-      <div class="grid items-center gap-12 md:grid-cols-[1.15fr_0.85fr]">
-        <div>
+      <div>
+        <div class="max-w-4xl">
           <p class="reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent-soft">
             <span class="inline-block h-2 w-2 rounded-full bg-accent"></span>
-            {profile.location} · IB Diploma ’26
+            {profile.location}
           </p>
           <h1
             class="reveal mt-6 font-display text-[clamp(2.75rem,9vw,8rem)] font-black leading-[0.88] tracking-tightest"
@@ -54,10 +53,6 @@ const [featured, ...rest] = projects;
               Download CV
             </a>
           </div>
-        </div>
-
-        <div class="reveal hidden justify-self-end md:flex" style="transition-delay:220ms">
-          <HeroFigure />
         </div>
       </div>
     </div>
