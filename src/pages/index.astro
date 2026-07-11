@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Awards from '../components/Awards.astro';
 import Marquee from '../components/Marquee.astro';
-import { profile, projects, roles } from '../data/content.ts';
+import { profile, projects } from '../data/content.ts';
 
 const [featured, ...rest] = projects;
 ---
@@ -154,13 +154,6 @@ const [featured, ...rest] = projects;
               class="w-full rounded-xl border border-line object-cover grayscale transition-all duration-500 hover:grayscale-0"
             />
           </div>
-          <ul class="mt-6 space-y-3 border-l border-line pl-5">
-            {roles.map((r) => (
-              <li class="text-sm leading-relaxed text-muted">
-                <span class="text-accent">▹</span> {r}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div class="reveal" style="transition-delay:100ms">

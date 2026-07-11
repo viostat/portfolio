@@ -127,11 +127,6 @@ export const awards: Award[] = [
   },
 ];
 
-export const roles = [
-  'Mechanics & CAD Lead / Youth Mentor — FRC X-SHARC #6838',
-  'Membership Committee President — Rotary Interact',
-];
-
 export const skills = [
   'Python',
   'Java',
