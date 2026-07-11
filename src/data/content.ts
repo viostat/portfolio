@@ -1,7 +1,6 @@
 export const profile = {
   name: 'Aidan Can Erguner',
   role: 'Builder · Engineer',
-  location: 'Istanbul, Turkey',
   email: 'aidan.erguner@gmail.com',
   cv: '/Aidan-Can-Erguner-CV.pdf',
   tagline:
@@ -11,22 +10,6 @@ export const profile = {
     'Away from the workshop, I create personal projects that weave together my passion for maths, physics, and computer science: numerical models, simulations, and tools I can validate against real data.',
   ],
 };
-
-export type Metric = {
-  value: number;
-  decimals: number;
-  prefix?: string;
-  suffix?: string;
-  label: string;
-};
-
-// Strongest achievement + technical results, folded into one proof strip.
-export const metrics: Metric[] = [
-  { value: 1, decimals: 0, suffix: 'st', label: 'in Turkey — MIT EWB ’26 (Individual & Team)' },
-  { value: 4, decimals: 0, suffix: '×', label: 'FIRST Robotics World Championships' },
-  { value: 0.9, decimals: 1, suffix: 'mm', label: 'Max error — airsoft trajectory model (RK4)' },
-  { value: 0.998, decimals: 3, prefix: 'R² ', suffix: '', label: 'Young’s modulus experiment fit' },
-];
 
 // Skills + themes as a moving design element.
 export const marquee = [
@@ -108,6 +91,8 @@ export type Award = {
   title: string;
   detail: string;
   year: string;
+  org: 'mit' | 'harvard' | 'first';
+  orgLabel: string;
 };
 
 export const awards: Award[] = [
@@ -115,21 +100,29 @@ export const awards: Award[] = [
     title: 'MIT EWB Science & Engineering Competition',
     detail: '1st Place in Turkey — Individual & Team',
     year: '2026',
+    org: 'mit',
+    orgLabel: 'MIT · EWB',
   },
   {
     title: 'Harvard Crimson Physics Bowl',
     detail: 'Turkey Individual Champion · MENA + Africa 2nd',
     year: '2025',
+    org: 'harvard',
+    orgLabel: 'Harvard',
   },
   {
     title: 'Harvard Crimson Math Bowl',
     detail: 'Turkey 3rd (Team) · Individual Merit Award',
     year: '2025',
+    org: 'harvard',
+    orgLabel: 'Harvard',
   },
   {
     title: 'FRC Engineering Inspiration Award',
     detail: 'San Francisco Regional & Houston World Championship',
     year: '2022',
+    org: 'first',
+    orgLabel: 'FIRST Robotics',
   },
 ];
 

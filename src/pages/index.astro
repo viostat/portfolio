@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
-import Metrics from '../components/Metrics.astro';
+import Awards from '../components/Awards.astro';
 import Marquee from '../components/Marquee.astro';
-import { profile, projects, awards, roles } from '../data/content.ts';
+import { profile, projects, roles } from '../data/content.ts';
 
 const [featured, ...rest] = projects;
 ---
@@ -20,7 +20,7 @@ const [featured, ...rest] = projects;
         <div class="max-w-4xl">
           <p class="reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent-soft">
             <span class="inline-block h-2 w-2 rounded-full bg-accent"></span>
-            {profile.location}
+            Builder · Engineer
           </p>
           <h1
             class="reveal mt-6 font-display text-[clamp(2.75rem,9vw,8rem)] font-black leading-[0.88] tracking-tightest"
@@ -58,14 +58,14 @@ const [featured, ...rest] = projects;
     </div>
 
     <a
-      href="#metrics"
+      href="#recognition"
       class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 animate-bounce font-mono text-[0.65rem] uppercase tracking-widest text-faint transition-colors hover:text-fg md:block"
       >scroll</a
     >
   </section>
 
-  <!-- METRICS -->
-  <div id="metrics" class="scroll-mt-0"><Metrics /></div>
+  <!-- RECOGNITION (top, standout) -->
+  <Awards />
 
   <!-- MARQUEE -->
   <Marquee />
@@ -109,7 +109,7 @@ const [featured, ...rest] = projects;
       </article>
 
       <!-- Grid of the rest -->
-      <div class="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {
           rest.map((p, i) => (
             <article class="reveal group flex flex-col bg-surface p-7 transition-colors hover:bg-raised" style={`transition-delay:${i * 60}ms`}>
@@ -174,33 +174,10 @@ const [featured, ...rest] = projects;
       </div>
     </section>
 
-    <!-- RECOGNITION -->
-    <section id="recognition" class="scroll-mt-24 border-t border-line py-20 md:py-28">
-      <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
-        <span class="text-accent">03</span> / Recognition
-      </h2>
-
-      <ul class="mt-10 border-t border-line">
-        {
-          awards.map((a) => (
-            <li class="reveal group flex flex-col gap-1 border-b border-line py-6 transition-colors hover:bg-surface/60 sm:flex-row sm:items-center sm:justify-between sm:px-2">
-              <div class="flex items-baseline gap-4">
-                <span class="font-mono text-xs text-accent">{a.year}</span>
-                <span class="font-display text-lg font-semibold tracking-tight text-fg transition-colors group-hover:text-accent-soft md:text-xl">
-                  {a.title}
-                </span>
-              </div>
-              <span class="pl-10 text-sm text-muted sm:pl-0 sm:text-right">{a.detail}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
     <!-- CONTACT -->
     <section id="contact" class="scroll-mt-24 border-t border-line py-20 md:py-32">
       <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
-        <span class="text-accent">04</span> / Contact
+        <span class="text-accent">03</span> / Contact
       </h2>
       <p
         class="reveal mt-8 max-w-3xl font-display text-[clamp(2rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-tightest"
@@ -231,7 +208,7 @@ const [featured, ...rest] = projects;
       class="mx-auto flex max-w-content flex-col gap-2 px-6 py-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between md:px-10"
     >
       <span>&copy; {new Date().getFullYear()} Aidan Can Erguner</span>
-      <span>Istanbul, Turkey</span>
+      <a href="#top" class="transition-colors hover:text-fg">↑ Back to top</a>
     </div>
   </footer>
 </Layout>

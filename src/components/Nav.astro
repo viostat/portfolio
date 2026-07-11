@@ -1,8 +1,8 @@
 ---
 const links = [
+  { href: '#recognition', label: 'Recognition' },
   { href: '#work', label: 'Work' },
   { href: '#about', label: 'About' },
-  { href: '#recognition', label: 'Recognition' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
@@ -12,14 +12,8 @@ const links = [
   class="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-colors duration-300"
 >
   <nav
-    class="mx-auto flex max-w-content items-center justify-between px-6 py-5 md:px-10"
+    class="mx-auto flex max-w-content items-center justify-end px-6 py-5 md:px-10"
   >
-    <a
-      href="#top"
-      class="font-mono text-sm font-medium tracking-tight text-fg transition-colors hover:text-accent-soft"
-    >
-      AE<span class="text-accent">.</span>
-    </a>
     <ul class="hidden items-center gap-8 md:flex">
       {
         links.map((l) => (
