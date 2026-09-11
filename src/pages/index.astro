@@ -2,8 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Awards from '../components/Awards.astro';
-import Marquee from '../components/Marquee.astro';
-import { profile, projects } from '../data/content.ts';
+import { profile, projects, skills } from '../data/content.ts';
 
 const [featured, ...rest] = projects;
 ---
@@ -12,63 +11,36 @@ const [featured, ...rest] = projects;
   <Nav />
 
   <!-- HERO -->
-  <section id="top" class="relative">
-    <div
-      class="mx-auto flex min-h-dvh max-w-content flex-col justify-center px-6 pt-28 pb-16 md:px-10"
-    >
-      <div>
-        <div class="max-w-4xl">
-          <p class="reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent-soft">
-            <span class="inline-block h-2 w-2 rounded-full bg-accent"></span>
-            Builder · Engineer
-          </p>
-          <h1
-            class="reveal mt-6 font-display text-[clamp(2.75rem,9vw,8rem)] font-black leading-[0.88] tracking-tightest"
-            style="transition-delay:60ms"
+  <section id="top">
+    <div class="mx-auto flex min-h-dvh max-w-content flex-col justify-center px-6 pt-28 pb-16 md:px-10">
+      <div class="max-w-4xl">
+        <h1 class="font-display text-[clamp(2.75rem,9vw,8rem)] font-black leading-[0.88] tracking-tightest">
+          Aidan Can<br />Erguner
+        </h1>
+        <p class="mt-8 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
+          {profile.tagline}
+        </p>
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+          <a
+            href="#work"
+            class="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white"
           >
-            Aidan Can<br />Erguner
-          </h1>
-          <p
-            class="reveal mt-8 max-w-xl text-lg leading-relaxed text-muted md:text-xl"
-            style="transition-delay:120ms"
+            View Work <span>&rarr;</span>
+          </a>
+          <a
+            href={profile.cv}
+            download
+            class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg hover:border-accent hover:text-accent-soft"
           >
-            {profile.tagline}
-          </p>
-          <div
-            class="reveal mt-10 flex flex-wrap items-center gap-4"
-            style="transition-delay:180ms"
-          >
-            <a
-              href="#work"
-              class="magnetic group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white transition-transform hover:-translate-y-0.5"
-            >
-              View Work
-              <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
-            </a>
-            <a
-              href={profile.cv}
-              download
-              class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg transition-colors hover:border-accent hover:text-accent-soft"
-            >
-              Download CV
-            </a>
-          </div>
+            Download CV
+          </a>
         </div>
       </div>
     </div>
-
-    <a
-      href="#recognition"
-      class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 animate-bounce font-mono text-[0.65rem] uppercase tracking-widest text-faint transition-colors hover:text-fg md:block"
-      >scroll</a
-    >
   </section>
 
-  <!-- RECOGNITION (top, standout) -->
+  <!-- RECOGNITION (top) -->
   <Awards />
-
-  <!-- MARQUEE -->
-  <Marquee />
 
   <main class="mx-auto max-w-content px-6 md:px-10">
     <!-- WORK -->
@@ -81,9 +53,7 @@ const [featured, ...rest] = projects;
       </div>
 
       <!-- Featured -->
-      <article
-        class="reveal group mt-10 block rounded-2xl border border-line bg-surface p-8 transition-colors hover:border-accent/40 hover:bg-raised md:p-12"
-      >
+      <article class="mt-10 block rounded-2xl border border-line bg-surface p-8 md:p-12">
         <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div class="max-w-2xl">
             <div class="flex items-center gap-4">
@@ -96,15 +66,11 @@ const [featured, ...rest] = projects;
             <p class="mt-4 text-base leading-relaxed text-muted md:text-lg">{featured.blurb}</p>
             <ul class="mt-6 flex flex-wrap gap-2">
               {featured.tags.map((t) => (
-                <li class="rounded-full border border-line px-3 py-1 font-mono text-[0.68rem] text-faint transition-colors group-hover:border-accent/40 group-hover:text-muted">
-                  {t}
-                </li>
+                <li class="rounded-full border border-line px-3 py-1 font-mono text-[0.68rem] text-faint">{t}</li>
               ))}
             </ul>
           </div>
-          <span class="hidden shrink-0 font-mono text-sm text-faint md:inline-flex md:items-center md:gap-2">
-            01
-          </span>
+          <span class="hidden shrink-0 font-mono text-sm text-faint md:inline-flex md:items-center md:gap-2">01</span>
         </div>
       </article>
 
@@ -112,7 +78,7 @@ const [featured, ...rest] = projects;
       <div class="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {
           rest.map((p, i) => (
-            <article class="reveal group flex flex-col bg-surface p-7 transition-colors hover:bg-raised" style={`transition-delay:${i * 60}ms`}>
+            <article class="flex flex-col bg-surface p-7">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">{p.kind}</span>
                 <span class="font-mono text-xs text-accent/70">0{i + 2}</span>
@@ -123,9 +89,7 @@ const [featured, ...rest] = projects;
               <p class="mt-3 flex-1 text-sm leading-relaxed text-muted">{p.blurb}</p>
               <ul class="mt-6 flex flex-wrap gap-2">
                 {p.tags.slice(0, 3).map((t) => (
-                  <li class="rounded-full border border-line px-2.5 py-1 font-mono text-[0.66rem] text-faint transition-colors group-hover:border-accent/40 group-hover:text-muted">
-                    {t}
-                  </li>
+                  <li class="rounded-full border border-line px-2.5 py-1 font-mono text-[0.66rem] text-faint">{t}</li>
                 ))}
               </ul>
               <span class="mt-4 font-mono text-xs text-faint">{p.year}</span>
@@ -141,29 +105,22 @@ const [featured, ...rest] = projects;
         <span class="text-accent">02</span> / About
       </h2>
 
-      <div class="mt-10 grid gap-12 md:grid-cols-[300px_1fr] md:gap-16">
-        <div class="reveal">
-          <div class="relative mx-auto w-full max-w-[300px]">
-            <div class="absolute -inset-3 -z-10 rounded-2xl border border-line"></div>
-            <img
-              src="/aidan.jpg"
-              alt="Portrait of Aidan Can Erguner"
-              width="300"
-              height="375"
-              loading="lazy"
-              class="w-full rounded-xl border border-line object-cover grayscale transition-all duration-500 hover:grayscale-0"
-            />
-          </div>
-        </div>
+      <div class="mt-10 max-w-3xl">
+        {profile.about.map((para) => (
+          <p class="mb-5 text-lg leading-relaxed text-fg/90 md:text-xl md:leading-relaxed">{para}</p>
+        ))}
+        <p class="mt-8 font-mono text-xs uppercase tracking-widest text-faint">
+          Currently — mentoring FRC, and building models I can validate against real data.
+        </p>
+      </div>
 
-        <div class="reveal" style="transition-delay:100ms">
-          {profile.about.map((para) => (
-            <p class="mb-5 text-lg leading-relaxed text-fg/90 md:text-xl md:leading-relaxed">{para}</p>
+      <div class="mt-12">
+        <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">Skills</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {skills.map((s) => (
+            <li class="rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted">{s}</li>
           ))}
-          <p class="mt-8 font-mono text-xs uppercase tracking-widest text-faint">
-            Currently — mentoring FRC, and building models I can validate against real data.
-          </p>
-        </div>
+        </ul>
       </div>
     </section>
 
@@ -172,23 +129,20 @@ const [featured, ...rest] = projects;
       <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
         <span class="text-accent">03</span> / Contact
       </h2>
-      <p
-        class="reveal mt-8 max-w-3xl font-display text-[clamp(2rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-tightest"
-      >
+      <p class="mt-8 max-w-3xl font-display text-[clamp(2rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-tightest">
         Let&rsquo;s build<br />something measurable.
       </p>
-      <div class="reveal mt-10 flex flex-wrap items-center gap-4" style="transition-delay:80ms">
+      <div class="mt-10 flex flex-wrap items-center gap-4">
         <a
           href={`mailto:${profile.email}`}
-          class="magnetic group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white transition-transform hover:-translate-y-0.5"
+          class="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white"
         >
-          {profile.email}
-          <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+          {profile.email} <span>&rarr;</span>
         </a>
         <a
           href={profile.cv}
           download
-          class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg transition-colors hover:border-accent hover:text-accent-soft"
+          class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg hover:border-accent hover:text-accent-soft"
         >
           Download CV
         </a>
@@ -197,11 +151,9 @@ const [featured, ...rest] = projects;
   </main>
 
   <footer class="border-t border-line">
-    <div
-      class="mx-auto flex max-w-content flex-col gap-2 px-6 py-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between md:px-10"
-    >
+    <div class="mx-auto flex max-w-content flex-col gap-2 px-6 py-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between md:px-10">
       <span>&copy; {new Date().getFullYear()} Aidan Can Erguner</span>
-      <a href="#top" class="transition-colors hover:text-fg">↑ Back to top</a>
+      <a href="#top" class="hover:text-fg">↑ Back to top</a>
     </div>
   </footer>
 </Layout>

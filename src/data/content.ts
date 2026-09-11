@@ -11,22 +11,6 @@ export const profile = {
   ],
 };
 
-// Skills + themes as a moving design element.
-export const marquee = [
-  'Python',
-  'Java',
-  'JavaScript',
-  'MySQL',
-  'SolidWorks',
-  'Onshape',
-  'Numerical Methods',
-  'Differential Equations',
-  'Monte Carlo',
-  'CAD',
-  'Robotics',
-  'Simulation',
-];
-
 export type Project = {
   title: string;
   blurb: string;

@@ -7,10 +7,7 @@ const links = [
 ];
 ---
 
-<header
-  id="site-nav"
-  class="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-colors duration-300"
->
+<header class="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink">
   <nav
     class="mx-auto flex max-w-content items-center justify-end px-6 py-5 md:px-10"
   >
@@ -35,16 +32,3 @@ const links = [
     >
   </nav>
 </header>
-
-<script>
-  const nav = document.getElementById('site-nav');
-  const onScroll = () => {
-    if (window.scrollY > 24) {
-      nav?.classList.add('bg-ink/70', 'border-line', 'backdrop-blur-md');
-    } else {
-      nav?.classList.remove('bg-ink/70', 'border-line', 'backdrop-blur-md');
-    }
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-</script>

@@ -47,55 +47,7 @@ const { title, description = 'Aidan Can Erguner — builder and engineer working
         html {
           scroll-behavior: auto;
         }
-        *,
-        *::before,
-        *::after {
-          animation-duration: 0.001ms !important;
-          transition-duration: 0.001ms !important;
-        }
-      }
-      .reveal {
-        opacity: 0;
-        transform: translateY(18px);
-        transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      .reveal.in {
-        opacity: 1;
-        transform: none;
       }
     </style>
-
-    <script>
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // Scroll reveal
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) {
-              e.target.classList.add('in');
-              io.unobserve(e.target);
-            }
-          }
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-      // Subtle magnetic buttons (pointer devices only)
-      if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        document.querySelectorAll<HTMLElement>('.magnetic').forEach((el) => {
-          el.addEventListener('mousemove', (ev) => {
-            const r = el.getBoundingClientRect();
-            const x = ev.clientX - r.left - r.width / 2;
-            const y = ev.clientY - r.top - r.height / 2;
-            el.style.transform = `translate(${x * 0.15}px, ${y * 0.22}px)`;
-          });
-          el.addEventListener('mouseleave', () => {
-            el.style.transform = '';
-          });
-        });
-      }
-    </script>
   </body>
 </html>

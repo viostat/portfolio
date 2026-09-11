@@ -15,17 +15,14 @@ const fallback: Record<string, string> = { mit: 'MIT', harvard: 'H', first: 'FRC
       <span class="font-mono text-xs text-faint">MIT · Harvard · FIRST</span>
     </div>
 
-    <p class="reveal mt-6 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-bold leading-[1.02] tracking-tightest">
+    <p class="mt-6 max-w-3xl font-display text-[clamp(1.75rem,4.5vw,3.25rem)] font-bold leading-[1.02] tracking-tightest">
       National titles and international honours.
     </p>
 
     <div class="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
       {
-        awards.map((a, i) => (
-          <article
-            class="reveal group flex items-start gap-5 bg-ink p-7 transition-colors hover:bg-raised md:p-9"
-            style={`transition-delay:${i * 70}ms`}
-          >
+        awards.map((a) => (
+          <article class="flex items-start gap-5 bg-ink p-7 md:p-9">
             <div class="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-ink md:h-24 md:w-24">
               <span class="font-display text-base font-bold text-faint">{fallback[a.org]}</span>
               <img
@@ -33,7 +30,6 @@ const fallback: Record<string, string> = { mit: 'MIT', harvard: 'H', first: 'FRC
                 alt={`${a.orgLabel} logo`}
                 width="96"
                 height="96"
-                loading="lazy"
                 class="absolute inset-0 h-full w-full bg-ink object-contain p-1.5"
                 onerror="this.remove()"
               />
@@ -43,7 +39,7 @@ const fallback: Record<string, string> = { mit: 'MIT', harvard: 'H', first: 'FRC
                 <span class="font-mono text-xs text-accent">{a.year}</span>
                 <span class="truncate font-mono text-[0.7rem] uppercase tracking-widest text-faint">{a.orgLabel}</span>
               </div>
-              <h3 class="mt-2 font-display text-xl font-bold leading-tight tracking-tight text-fg transition-colors group-hover:text-accent-soft md:text-2xl">
+              <h3 class="mt-2 font-display text-xl font-bold leading-tight tracking-tight text-fg md:text-2xl">
                 {a.title}
               </h3>
               <p class="mt-2 text-sm leading-relaxed text-muted">{a.detail}</p>
