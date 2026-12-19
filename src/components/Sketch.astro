@@ -1,0 +1,16 @@
+---
+import AtwoodSketch from './sketches/AtwoodSketch.astro';
+import RouteSketch from './sketches/RouteSketch.astro';
+import FourBarSketch from './sketches/FourBarSketch.astro';
+import RnPlot from './sketches/RnPlot.astro';
+
+interface Props {
+  name: string;
+  variant?: 'thumb' | 'figure';
+}
+const { name, variant = 'thumb' } = Astro.props;
+const map = { atwood: AtwoodSketch, route: RouteSketch, fourbar: FourBarSketch, rn: RnPlot } as const;
+const Component = map[name as keyof typeof map];
+---
+
+{Component && <Component variant={variant} />}

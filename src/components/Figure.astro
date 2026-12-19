@@ -1,0 +1,86 @@
+---
+/*
+ * Numbered figure. Numbers come from a CSS counter, so figures renumber themselves.
+ * `kind` is printed in the caption so visitors can always tell a photograph or
+ * measured plot from a conceptual illustration.
+ *
+ * Usage in MDX:  <Figure src={photo} alt="..." kind="photo" caption="..." />
+ *           or:  <Figure sketch="route" kind="illustration" caption="..." />
+ *           or:  <Figure kind="plot" caption="..."><SomeComponent /></Figure>
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Sketch from './Sketch.astro';
+
+interface Props {
+  src?: ImageMetadata;
+  sketch?: string;
+  alt?: string;
+  caption: string;
+  kind?: 'photo' | 'illustration' | 'cad' | 'plot' | 'screenshot' | 'diagram' | 'interactive';
+  /** e.g. "From my original presentation (2025)". */
+  source?: string;
+  wide?: boolean;
+  /** Constrain tall images. */
+  maxWidth?: number;
+}
+const { src, sketch, alt = '', caption, kind, source, wide = false, maxWidth } = Astro.props;
+const kindLabel = kind
+  ? { photo: 'Photograph', illustration: 'Illustration', cad: 'CAD model', plot: 'Plot', screenshot: 'Screenshot', diagram: 'Diagram', interactive: 'Interactive' }[kind]
+  : undefined;
+---
+
+<figure class:list={['fig', { wide }]}>
+  <div class="fig-body mount" style={maxWidth ? `max-width:${maxWidth}px` : undefined}>
+    {src && <Image src={src} alt={alt} widths={[680, 1100, 1600]} sizes="(max-width: 760px) 100vw, 680px" />}
+    {sketch && <Sketch name={sketch} variant="figure" />}
+    <slot />
+  </div>
+  <figcaption>
+    <span class="num"></span>
+    {kindLabel && <span class="kind">{kindLabel}.</span>}
+    <span set:html={caption} />
+    {source && <span class="src"> {source}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .fig {
+    margin: 34px 0;
+    counter-increment: figure;
+  }
+  .fig-body {
+    margin: 0 auto;
+  }
+  .fig-body :global(img),
+  .fig-body :global(svg) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figcaption {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .num::before {
+    content: 'Fig. ' counter(figure) ' ';
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .kind {
+    color: var(--blue-text);
+    margin-right: 0.35em;
+  }
+  .src {
+    color: var(--ink-3);
+  }
+  @media (min-width: 1100px) {
+    .wide {
+      margin-left: -60px;
+      margin-right: -60px;
+    }
+  }
+</style>

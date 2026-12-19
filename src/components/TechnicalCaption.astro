@@ -1,0 +1,27 @@
+---
+/* A small monospace caption, for tables, code listings or anything that isn't a figure. */
+interface Props {
+  label?: string;
+}
+const { label } = Astro.props;
+---
+
+<p class="tcap">
+  {label && <span class="lab">{label}</span>}
+  <slot />
+</p>
+
+<style>
+  .tcap {
+    margin: -8px 0 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .lab {
+    color: var(--ink);
+    font-weight: 500;
+    margin-right: 0.5em;
+  }
+</style>

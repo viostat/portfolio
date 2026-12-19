@@ -1,0 +1,144 @@
+---
+title: Variable-mass Atwood machine
+summary: Does a leaking container of sand drain more slowly while it accelerates? An archived investigation, and a candid look at what its evidence can and can't support.
+description: A textbook assumed sand leaks from an accelerating container at a constant rate. I modelled the flow with Beverloo's law in the accelerating frame, solved the coupled equations numerically, and built a bookshelf rig to test it. This retrospective includes where the evidence is weaker than I first claimed.
+date: 2025-05-01
+period: Feb – May 2025
+duration: About four months
+team: Individual
+contribution: Model, apparatus, code and analysis
+tools: [Python, SciPy, phyphox, Logger Pro]
+status: Archived
+tags: [Python, Dynamics, ODEs, Experimental Physics, Mathematical Modeling]
+thumbnail: ../../assets/projects/atwood/model-comparison.jpg
+thumbnailAlt: Plot of measured acceleration over time with two model curves, constant flow and coupled flow.
+thumbnailKind: plot
+featured: true
+order: 3
+---
+
+import setup from '../../assets/projects/atwood/setup.jpg';
+import calibration from '../../assets/projects/atwood/calibration.jpg';
+import comparison from '../../assets/projects/atwood/model-comparison.jpg';
+import residuals from '../../assets/projects/atwood/residuals.jpg';
+
+> **Archived.** I did this investigation in 2025 as my IB Physics Extended Essay. The original code and most of the raw data are no longer available, so the figures below are reproduced from my presentation of the work and can't be re-analysed. Read it as a student investigation, not validated research. The second half of this page explains why.
+
+## The question
+
+An Atwood machine is two masses joined by a rope over a pulley. A textbook problem I came across made one of the masses a container of sand leaking through a hole in its base, and assumed the sand leaves at a constant rate. That seemed wrong to me. The container is accelerating, so the sand inside it experiences a different effective gravity from sand in a container at rest. If the flow rate depends on gravity, then the acceleration changes the flow, the flow changes the mass, and the mass changes the acceleration. I wanted to model that loop and test it.
+
+## The model
+
+Granular material doesn't drain like water. Friction against the walls carries much of the weight of the grains above (the Janssen effect), so the discharge rate through a small orifice barely depends on how full the container is. Beverloo's empirical law gives the rate as proportional to $\sqrt{g}$ for a fixed orifice and grain size. In the frame of a container accelerating downward at $a$, the effective gravity is $g - a$, so the flow rate becomes
+
+$$
+\dot m_1 = -c_0 \sqrt{1 - \frac{a}{g}},
+$$
+
+where $c_0$ is the rate measured at rest. For an ideal pulley and a massless rope,
+
+$$
+a = g\,\frac{m_1 - m_2}{m_1 + m_2},
+$$
+
+with $a$ positive when the container $m_1$ moves down. Substituting gives $1 - a/g = 2m_2/(m_1 + m_2)$, and the two models I compared are:
+
+**Constant flow (the textbook model).** $m_1(t) = m_{1,0} - c_0 t$, which has a closed form:
+
+$$
+a(t) = g\,\frac{(m_{1,0} - m_2) - c_0 t}{(m_{1,0} + m_2) - c_0 t}.
+$$
+
+**Coupled flow.** The state $S = (x, v, m_1)$ evolves as
+
+$$
+\dot x = v, \qquad
+\dot v = g\,\frac{m_1 - m_2}{m_1 + m_2}, \qquad
+\dot m_1 = -c_0 \sqrt{\frac{2m_2}{m_1 + m_2}},
+$$
+
+which has no closed-form solution, so I solved it numerically.
+
+<Figure sketch="atwood" kind="illustration" caption="Free-body sketch of the system. Tension T acts up on both masses and weight acts down. The container loses mass through its base." maxWidth={520} />
+
+## Apparatus
+
+I built the rig at home: two pulleys clamped to a bookshelf, a plastic cylinder with a small orifice in its base, and washed, sun-dried and sifted sand so the grain size was as uniform as I could make it. An iPhone running the phyphox app served as both the constant counter-mass and the accelerometer. A digital balance was used for the calibration run.
+
+<Figure
+  src={setup}
+  alt="A bookshelf with two pulleys clamped to the top shelf, a container hanging from one side of the rope and a phone taped as the counter-mass, with a mass balance on the floor."
+  kind="photo"
+  maxWidth={360}
+  caption="The rig, with labels from my original slide. The labels use the opposite subscripts to this page (the leaking container is m₂) and call the granular material sugar; the rest of my original write-up describes sand."
+  source="Original presentation, 2025."
+/>
+
+## Calibration
+
+To measure $c_0$, I hung the filled container above the balance and recorded the accumulated mass against time (26 points), then fitted a straight line. The slope gave $c_0 = 0.0090 \pm 0.0002\ \mathrm{kg\,s^{-1}}$, and the fit was essentially perfect.
+
+<Figure
+  src={calibration}
+  alt="Logger Pro plot of accumulated sand mass against time with a straight-line fit."
+  kind="plot"
+  caption="Calibration: sand mass collected on the balance against time, with a linear fit."
+  source="Original presentation, 2025."
+/>
+
+A straight line shows the discharge rate doesn't depend on how full the container is, which is what Beverloo's law predicts. It says nothing about the $\sqrt{g}$ dependence, though, and that is the part the coupled model relies on. I didn't appreciate the difference at the time.
+
+## Numerical solution
+
+I wrote the solver in Python. My presentation described it as fourth-order Runge–Kutta, chosen over Euler's method because Euler's error builds up quickly in tightly coupled equations. In fact the code called SciPy's `solve_ivp` with its default `RK45` method: an adaptive-step Runge–Kutta 4(5) pair, evaluated at 500 time points. I checked it against the closed-form constant-flow solution before using it on the coupled system.
+
+## Results
+
+I compared both models with the smoothed accelerometer signal over about 0.7 s of the drop.
+
+<Figure
+  src={comparison}
+  alt="Acceleration against time: raw points scattered widely, a smoothed curve, and two nearly overlapping model lines."
+  kind="plot"
+  caption="Measured acceleration (grey points, smoothed in orange) with the constant-flow model (blue dashed) and the coupled model (green dotted)."
+  source="Original presentation, 2025."
+/>
+
+<Figure
+  src={residuals}
+  alt="Two residual plots. The constant-flow residuals sit mostly above zero; the coupled-model residuals scatter around zero."
+  kind="plot"
+  caption="Residuals (data minus model). The constant-flow residuals are almost all positive. The coupled-model residuals scatter around zero."
+  source="Original presentation, 2025."
+/>
+
+| Metric | Constant flow | Coupled flow |
+| --- | --- | --- |
+| $R^2$ | 0.895 | 0.895 |
+| RMSE (m s⁻²) | 0.041 | 0.024 |
+
+In 2025 I concluded that the coupled model removed a systematic bias, with 41% lower RMSE, and that residual analysis reveals more than $R^2$ alone. The second point still holds. I no longer think the evidence supports the first.
+
+## What failed
+
+Looking at the same figures now, five problems stand out.
+
+- **The effect is far smaller than the noise.** Over a 0.7 s window at 9 g/s, the container loses about 6 g of sand. With accelerations around 1.5 m/s², the coupled model changes that by less than a tenth: about half a gram. For any plausible masses of a few hundred grams, that shifts the predicted acceleration by roughly 0.01 m/s², at the very end of the window. The raw accelerometer points scatter by ±0.5 m/s² or more. Identical $R^2$ values say the same thing: the data can't tell these models apart.
+- **The curves disagree in the wrong place.** Two models started from the same state should agree at the beginning and drift apart over time. In the comparison plot, the two model curves are furthest apart at the start and almost meet at the end. That suggests most of the RMSE gap came from how each curve was fitted or offset, not from the physics I set out to test. Without the code, I can't check.
+- **The key assumption was never measured.** The whole model rests on flow scaling with $\sqrt{g - a}$ inside an accelerating container, and on the flow adjusting instantly as $a$ changes. I assumed both.
+- **Missing physics.** The model ignores the pulley's rotational inertia and bearing friction, and the momentum carried away by sand leaving the orifice. All three are probably small, but I never estimated them.
+- **A slip in the equations.** In the system as I wrote it up, the position equation used the closed-form velocity from the constant-flow model instead of the state variable $v$. It doesn't affect the acceleration comparison, but it is exactly the kind of error a reviewer should catch.
+
+On top of that, the analysis rests on a single run with no repeats and no uncertainty on the model curves.
+
+## How I would redesign it
+
+- **Size the effect before building anything.** Choose the orifice, masses and drop height so the two models differ by several times the sensor noise. That means a larger flow rate relative to the masses, a longer drop and a larger $a/g$.
+- **Test the assumption directly.** Measure the discharge rate *while* the container accelerates, at several accelerations, for example with a load cell or by catching and weighing the sand. That tests $\sqrt{g - a}$ itself, not a downstream consequence of it.
+- **Get cleaner kinematics.** A rotary encoder on the pulley gives position directly, instead of a noisy acceleration that has to be smoothed.
+- **Model and calibrate the pulley.** Measure its inertia and friction with constant masses first, then include them.
+- **Separate fitting from testing.** Fit any free parameters on one set of runs, evaluate on another, repeat trials and report uncertainty.
+- **Keep the code and raw data under version control.** Losing them is why this page can only describe the analysis instead of rerunning it.
+
+The question still interests me, and I think a redesigned experiment could answer it. This version mostly taught me the difference between a model that fits and a model that has been tested.

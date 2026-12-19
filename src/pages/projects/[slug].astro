@@ -1,0 +1,49 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { published, byDateDesc } from '../../lib/content';
+import { mdxComponents } from '../../lib/mdx-components';
+
+export const getStaticPaths = (async () => {
+  const all = (await published('projects')).sort(byDateDesc);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: all[i - 1] ? { href: `/projects/${all[i - 1].id}/`, title: all[i - 1].data.title } : undefined,
+      next: all[i + 1] ? { href: `/projects/${all[i + 1].id}/`, title: all[i + 1].data.title } : undefined,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  prev?: { href: string; title: string };
+  next?: { href: string; title: string };
+}
+const { entry, prev, next } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+---
+
+<CaseStudy
+  title={d.title}
+  summary={d.summary}
+  description={d.description}
+  section={{ href: '/projects/', label: 'projects' }}
+  headings={headings}
+  draft={d.draft}
+  prev={prev}
+  next={next}
+  meta={[
+    { label: 'Date', value: d.period },
+    { label: 'Duration', value: d.duration },
+    { label: 'My contribution', value: d.contribution },
+    { label: 'Team', value: d.team },
+    { label: 'Tools', value: d.tools.join(', ') },
+    { label: 'Status', value: d.status },
+  ]}
+>
+  <Content components={mdxComponents} />
+</CaseStudy>

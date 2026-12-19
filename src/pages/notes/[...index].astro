@@ -1,0 +1,153 @@
+---
+/*
+ * The notes index. It is only generated once at least one note is published,
+ * so the site never shows an empty section.
+ */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import NotebookCard from '../../components/NotebookCard.astro';
+import { published, byDateDesc, formatShort } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const notes = await published('notes');
+  return notes.length ? [{ params: { index: undefined } }] : [];
+}) satisfies GetStaticPaths;
+
+const notes = (await published('notes')).sort(byDateDesc);
+const tilts = [-3.2, 2.4, -1.4, 3.6, -2.6, 1.2, -4, 2.8];
+---
+
+<Base title="Notes" description="Short technical notes, sketches and mathematical explorations by Aidan Erguner.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">Notes</h1>
+      <p class="page-intro">Shorter pieces: observations, small derivations and things I worked out on paper.</p>
+      <div class="view-toggle mono" role="group" aria-label="View">
+        <button type="button" data-view="list" aria-pressed="true">List</button>
+        <button type="button" data-view="sketchbook" aria-pressed="false">Sketchbook</button>
+      </div>
+    </header>
+
+    <ol class="note-list" data-panel="list">
+      {
+        notes.map((n) => (
+          <li>
+            <time class="mono" datetime={n.data.date.toISOString().slice(0, 10)}>
+              {formatShort(n.data.date)}
+            </time>
+            <div>
+              <a href={`/notes/${n.id}/`} class="nt">
+                {n.data.title}
+              </a>
+              <p>{n.data.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="desk" data-panel="sketchbook" hidden>
+      {
+        notes.map((n, i) => (
+          <NotebookCard
+            href={`/notes/${n.id}/`}
+            caption={n.data.caption ?? n.data.title}
+            sub={formatShort(n.data.date)}
+            sketch={n.data.sketch}
+            image={n.data.image}
+            tilt={tilts[i % tilts.length]}
+            label={n.data.title}
+          />
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .view-toggle {
+    display: inline-flex;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .view-toggle button {
+    font: inherit;
+    font-size: 14px;
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    color: var(--ink-2);
+    cursor: pointer;
+    border-bottom: 1.5px solid transparent;
+  }
+  .view-toggle button[aria-pressed='true'] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .note-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .note-list li {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 20px;
+    padding: 14px 0;
+  }
+  .note-list time {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    padding-top: 2px;
+  }
+  .nt {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 17.5px;
+    color: var(--ink);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .note-list p {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 28px 18px;
+    padding: 16px 4px 24px;
+  }
+  .desk > :global(*:nth-child(3n + 2)) {
+    margin-top: 18px;
+  }
+  @media (max-width: 560px) {
+    .note-list li {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'ae-notes-view';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+  const show = (view: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== view));
+  };
+  let saved = 'list';
+  try {
+    saved = localStorage.getItem(KEY) ?? 'list';
+  } catch {}
+  show(saved);
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      show(b.dataset.view!);
+      try {
+        localStorage.setItem(KEY, b.dataset.view!);
+      } catch {}
+    }),
+  );
+</script>

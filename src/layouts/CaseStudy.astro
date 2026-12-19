@@ -1,0 +1,204 @@
+---
+/*
+ * Layout for project case studies and research articles: a short engineering report.
+ * Header (title, one-line summary, metadata), optional hero, then the MDX body with a table of contents.
+ */
+import Base from './Base.astro';
+import KatexStyles from '../components/KatexStyles.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import '../styles/prose.css';
+
+interface MetaRow {
+  label: string;
+  value?: string;
+}
+interface Props {
+  title: string;
+  summary: string;
+  description: string;
+  section: { href: string; label: string };
+  meta: MetaRow[];
+  headings: { depth: number; slug: string; text: string }[];
+  draft?: boolean;
+  prev?: { href: string; title: string };
+  next?: { href: string; title: string };
+}
+const { title, summary, description, section, meta, headings, draft, prev, next } = Astro.props;
+const rows = meta.filter((m) => m.value);
+---
+
+<Base title={title} description={description} type="article">
+  <KatexStyles />
+  <article class="case wrap">
+    <header class="case-head">
+      <p class="crumb mono"><a href={section.href}>{section.label}</a><span aria-hidden="true"> /</span></p>
+      <h1 class="case-title">
+        {title}
+        {draft && <span class="draft">draft</span>}
+      </h1>
+      <p class="case-summary">{summary}</p>
+      {
+        rows.length > 0 && (
+          <dl class="case-meta">
+            {rows.map((r) => (
+              <div>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </header>
+
+    <div class="hero">
+      <slot name="hero" />
+    </div>
+
+    <div class="case-grid">
+      <aside class="case-toc">
+        <TableOfContents headings={headings} />
+      </aside>
+      <div class="prose numbered">
+        <slot />
+      </div>
+    </div>
+
+    {
+      (prev || next) && (
+        <nav class="pager mono" aria-label="More">
+          {prev ? (
+            <a class="ink-link" href={prev.href}>
+              <span class="arrow">←</span> {prev.title}
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a class="ink-link" href={next.href}>
+              {next.title} <span class="arrow">→</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .case-head {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: clamp(28px, 6vw, 60px) 0 10px;
+  }
+  .crumb {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .crumb a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .crumb a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .case-title {
+    margin: 0 0 14px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: clamp(25px, 3.2vw, 32px);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+  .case-summary {
+    margin: 0 0 26px;
+    font-size: clamp(18px, 2vw, 20px);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .case-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .case-meta div {
+    min-width: 0;
+  }
+  dt {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+  dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .hero {
+    max-width: 820px;
+    margin: 30px auto 0;
+  }
+  .hero:empty {
+    display: none;
+  }
+  .case-grid {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure));
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .case-toc {
+    display: none;
+  }
+  @media (min-width: 1180px) {
+    .case.wrap {
+      max-width: calc(200px * 2 + 44px * 2 + var(--measure) + 2 * var(--gutter));
+    }
+    .case-grid {
+      grid-template-columns: 200px minmax(0, var(--measure)) 200px;
+      gap: 0 44px;
+    }
+    .case-toc {
+      display: block;
+    }
+    .case-toc :global(.toc) {
+      position: sticky;
+      top: 32px;
+    }
+  }
+  .pager {
+    max-width: var(--measure);
+    margin: 64px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .pager :global(.ink-link) {
+    white-space: normal;
+  }
+  .draft {
+    margin-left: 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--red-text);
+    border: 1px dashed var(--red);
+    padding: 1px 6px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import ResearchEntry from '../../components/ResearchEntry.astro';
+import { published, byDateDesc } from '../../lib/content';
+
+const entries = (await published('research')).sort(byDateDesc);
+---
+
+<Base title="Research" description="Independent investigations in mathematics and physics by Aidan Erguner, with honest status labels.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">Research</h1>
+      <p class="page-intro">
+        Independent investigations in mathematics and physics. The status labels mean exactly what they say: none of this
+        has been peer reviewed, and computational evidence is kept separate from proof.
+      </p>
+    </header>
+    <div class="list">
+      {entries.map((e) => <ResearchEntry entry={e} />)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(44px, 5vw, 60px);
+    margin-top: 12px;
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+import Base from '../layouts/Base.astro';
+import NotebookCard from '../components/NotebookCard.astro';
+import { site } from '../data/site';
+import { published } from '../lib/content';
+import { projectRowProps, researchRowProps } from '../lib/listing';
+
+/* "From the margins": one small paper card per published piece of work that has a sketch. */
+const projects = (await published('projects')).map(projectRowProps);
+const research = (await published('research')).filter((r) => !r.data.project).map(researchRowProps);
+const cards = [...research, ...projects]
+  .filter((c) => c.sketch || c.image)
+  .sort((a, b) => a.order - b.order)
+  .slice(0, 4);
+const captions: Record<string, string> = {
+  '/projects/variable-mass-atwood/': 'does the sand know it’s accelerating?',
+  '/projects/busroute/': 'uncross the route',
+  '/research/primes-plus-palindromes/': 'r(121) = 1. why 121?',
+  '/projects/frc-x-sharc/': 'four bars, one crank',
+};
+const tilts = [-3.5, 2.2, -1.2, 3.4];
+
+const contacts = [
+  site.email && { label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  site.github && { label: 'GitHub', value: site.github.replace('https://', ''), href: site.github },
+  site.linkedin && { label: 'LinkedIn', value: site.linkedin.replace('https://www.', ''), href: site.linkedin },
+  site.resume && { label: 'Résumé', value: 'PDF', href: site.resume },
+].filter(Boolean) as { label: string; value: string; href: string }[];
+---
+
+<Base title="About" description="About Aidan Erguner: a mechanical engineering student at WPI from Istanbul who likes mechanisms, models and numerical methods.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">About</h1>
+    </header>
+
+    <div class="about">
+      <div class="bio">
+        <p class="lede">
+          I’m Aidan Can Erguner. I grew up in Istanbul, and I’m now a first-year mechanical engineering student at Worcester
+          Polytechnic Institute in Massachusetts.
+        </p>
+        <p>
+          Most of what I enjoy sits where mechanisms meet mathematics: how a linkage moves, what a model quietly leaves out,
+          how much the choice of numerical method changes the answer. I learned the mechanical side in FIRST Robotics. From
+          2021 to 2025 I was on Team 6838 X-SHARC in Istanbul, first on the mechanical and CAD team, then as its captain, and
+          finally as a mentor to the students who came after me.
+        </p>
+        <p>
+          The computational side grew out of questions I couldn’t leave alone. A textbook assumed that a leaking container of
+          sand empties at a constant rate, even while it accelerates. School buses in Istanbul took long detours between
+          students who lived a few streets apart. And is every integer a prime plus a palindrome? Each of these turned into a
+          project, and the write-ups here say plainly which parts worked.
+        </p>
+        <p>
+          My first look at WPI was its Mechanical Engineering Frontiers summer program in 2024. Now that I’m a student here,
+          I’m also involved in high-power rocketry at WPI.
+        </p>
+      </div>
+
+      <aside class="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="ctitle mono">Contact</h2>
+        <dl>
+          {
+            contacts.map((c) => (
+              <div>
+                <dt class="mono">{c.label}</dt>
+                <dd>
+                  <a class="text-link" href={c.href} rel={c.href.startsWith('http') ? 'me noopener' : undefined}>
+                    {c.value}
+                  </a>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="hand reach">email is the quickest way to reach me</p>
+      </aside>
+    </div>
+
+    {
+      cards.length > 0 && (
+        <section class="margins" aria-labelledby="margins-title">
+          <h2 id="margins-title" class="section-title">From the margins</h2>
+          <p class="mintro">Sketches that go with the work on this site. Each one opens its write-up.</p>
+          <div class="desk">
+            {cards.map((c, i) => (
+              <NotebookCard
+                href={c.href}
+                caption={captions[c.href] ?? c.title}
+                sub={c.title}
+                sketch={c.sketch}
+                image={c.image}
+                alt={c.alt}
+                tilt={tilts[i % tilts.length]}
+                label={`${c.title}: read the write-up`}
+              />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: clamp(32px, 6vw, 72px);
+    align-items: start;
+  }
+  .bio p {
+    margin: 0 0 1.1em;
+    max-width: 62ch;
+  }
+  .lede {
+    font-size: 19.5px;
+    line-height: 1.6;
+  }
+  .contact {
+    padding: 18px 20px 16px;
+    background: var(--paper);
+    border: 1px solid var(--line-2);
+    border-radius: 2px;
+  }
+  .ctitle {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    margin: 0 0 12px;
+  }
+  dt {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    word-break: break-word;
+  }
+  .reach {
+    margin: 10px 0 0;
+    font-size: 19px;
+    color: var(--blue);
+    transform: rotate(-1.5deg);
+  }
+  .margins {
+    margin-top: clamp(64px, 9vw, 112px);
+  }
+  .mintro {
+    margin: 8px 0 28px;
+    color: var(--ink-2);
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 22px;
+    padding: 6px 4px 20px;
+  }
+  .desk > :global(*:nth-child(even)) {
+    margin-top: 22px;
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+    .contact {
+      max-width: 420px;
+    }
+    .desk {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 420px) {
+    .desk {
+      gap: 20px 14px;
+    }
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import KatexStyles from '../../components/KatexStyles.astro';
+import { published, formatMonth } from '../../lib/content';
+import { mdxComponents } from '../../lib/mdx-components';
+import '../../styles/prose.css';
+
+export const getStaticPaths = (async () => {
+  const notes = await published('notes');
+  return notes.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'notes'>;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.summary} type="article">
+  <KatexStyles />
+  <article class="note wrap">
+    <header>
+      <p class="crumb mono"><a href="/notes/">notes</a> /</p>
+      <h1>{entry.data.title}</h1>
+      <p class="date mono">{formatMonth(entry.data.date)}</p>
+    </header>
+    <div class="prose">
+      <Content components={mdxComponents} />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .note {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    padding-top: clamp(28px, 6vw, 60px);
+  }
+  .crumb {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .crumb a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.25;
+  }
+  .date {
+    margin: 0 0 32px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+</style>

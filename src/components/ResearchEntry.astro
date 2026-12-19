@@ -1,0 +1,139 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { researchHref, formatMonth } from '../lib/content';
+
+interface Props {
+  entry: CollectionEntry<'research'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const href = researchHref(entry);
+---
+
+<article class="entry">
+  <p class="when mono">
+    <time datetime={d.date.toISOString().slice(0, 10)}>{formatMonth(d.date)}</time>
+  </p>
+  <div class="main">
+    <h2 class="title">
+      <a href={href}><span class="t">{d.title}</span><span class="arrow" aria-hidden="true">&nbsp;↗</span></a>
+      {d.draft && <span class="draft">draft</span>}
+    </h2>
+    <p class="byline mono">
+      <span>{d.authors.join(', ')}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span>{d.area}</span>
+    </p>
+    <p class="status mono"><span class="label">{d.status}</span></p>
+    <p class="abstract">{d.abstract}</p>
+    <ul class="links mono">
+      <li><a class="ink-link" href={href}>{d.project ? 'Case study' : 'Read'} <span class="arrow">→</span></a></li>
+      {
+        d.links.map((l) => (
+          <li>
+            <a class="ink-link" href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 28px;
+  }
+  .when {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .title {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+  .title a {
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .t {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--fast) var(--ease);
+  }
+  .title a:hover .t {
+    text-decoration-color: rgba(48, 46, 43, 0.55);
+  }
+  .arrow {
+    display: inline-block;
+    color: var(--ink-2);
+    transition: transform var(--fast) var(--ease);
+  }
+  .title a:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+  .byline {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .dot {
+    margin: 0 0.55em;
+    color: var(--ink-3);
+  }
+  .status {
+    margin: 0 0 12px;
+  }
+  .label {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid rgba(83, 107, 88, 0.45);
+    border-radius: 2px;
+    padding: 2px 7px 1px;
+  }
+  .abstract {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    max-width: 64ch;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .links :global(.ink-link) {
+    font-size: 14px;
+  }
+  .draft {
+    margin-left: 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--red-text);
+    border: 1px dashed var(--red);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+  @media (max-width: 640px) {
+    .entry {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

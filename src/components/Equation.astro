@@ -1,0 +1,43 @@
+---
+/*
+ * Display equation rendered with KaTeX at build time, with an optional equation number.
+ * In MDX you can also just write $$ ... $$; use this component when you want a number.
+ *   <Equation tex="E(n) = \sum ..." n="1" />
+ */
+import katex from 'katex';
+
+interface Props {
+  tex: string;
+  n?: string | number;
+  label?: string;
+}
+const { tex, n, label } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: true, throwOnError: false, strict: false });
+---
+
+<div class="eq" role="group" aria-label={label}>
+  <div class="eq-math" set:html={html} />
+  {n !== undefined && <span class="eq-num">({n})</span>}
+</div>
+
+<style>
+  .eq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .eq-math {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .eq-math :global(.katex-display) {
+    margin: 0;
+  }
+  .eq-num {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+/* A handwritten margin note. Sits in the right margin on wide screens, inline on narrow ones. */
+interface Props {
+  color?: 'blue' | 'red' | 'graphite';
+}
+const { color = 'blue' } = Astro.props;
+---
+
+<aside class:list={['note', color]}><slot /></aside>
+
+<style>
+  .note {
+    font-family: var(--hand);
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.2;
+    margin: 6px 0 18px;
+    padding-left: 12px;
+    border-left: 1.5px solid currentColor;
+  }
+  .blue {
+    color: var(--blue);
+  }
+  .red {
+    color: var(--red);
+  }
+  .graphite {
+    color: var(--graphite);
+  }
+  @media (min-width: 1180px) {
+    .note {
+      float: right;
+      clear: right;
+      width: 190px;
+      margin: 4px -230px 12px 0;
+      border-left: 0;
+      padding-left: 0;
+      transform: rotate(-1.5deg);
+    }
+  }
+</style>

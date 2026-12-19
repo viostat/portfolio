@@ -1,0 +1,215 @@
+---
+import Logo from './Logo.astro';
+import { nav } from '../data/site';
+import { hasPublished } from '../lib/content';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const visible = [];
+for (const item of nav) {
+  if (item.collection && !(await hasPublished(item.collection))) continue;
+  visible.push(item);
+}
+const isActive = (href: string) => {
+  const h = href.replace(/\/+$/, '');
+  return path === h || path.startsWith(h + '/');
+};
+---
+
+<header class="site-header">
+  <div class="h-left">
+    <a href="/" class="logo-link" aria-label="Aidan Erguner — home" aria-current={path === '/' ? 'page' : undefined}>
+      <Logo />
+    </a>
+  </div>
+
+  <nav class="primary" aria-label="Primary">
+    <ul>
+      {
+        visible.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="h-right">
+    <button class="icon-btn sound-toggle" type="button" aria-pressed="false" aria-label="Interface sounds" title="Interface sounds (off)">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.2 9.6h3.1l4.6-3.8c.3-.2.6 0 .6.3v11.8c0 .3-.3.5-.6.3l-4.6-3.8H4.2c-.3 0-.5-.2-.5-.5v-3.8c0-.3.2-.5.5-.5z" />
+          <g class="waves">
+            <path d="M15.6 9.2c.8.8 1.2 1.8 1.2 2.9s-.4 2.1-1.2 2.9" />
+            <path d="M17.9 7c1.4 1.4 2.1 3.1 2.1 5s-.7 3.6-2.1 5" />
+          </g>
+          <g class="mute">
+            <path d="M15.8 9.6l4.3 4.7" />
+            <path d="M20.1 9.6l-4.3 4.7" />
+          </g>
+        </g>
+      </svg>
+    </button>
+    <a class="icon-btn" href="/rss.xml" aria-label="RSS feed of new work" title="RSS feed">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M5.2 11.1c4.3-.1 7.8 3.4 7.7 7.7" />
+          <path d="M5.3 5.4c7.5-.1 13.4 5.9 13.3 13.4" />
+        </g>
+        <circle cx="6.1" cy="17.9" r="1.35" fill="currentColor" />
+      </svg>
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 26px clamp(18px, 4vw, 44px) 10px;
+  }
+
+  .h-left {
+    justify-self: start;
+  }
+  .h-right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .logo-link {
+    display: block;
+    border-radius: 50%;
+    transition: transform var(--med) var(--ease);
+  }
+  .logo-link:hover {
+    transform: rotate(-6deg);
+  }
+
+  .primary ul {
+    display: flex;
+    gap: clamp(18px, 2.6vw, 34px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .primary a {
+    position: relative;
+    display: inline-block;
+    padding: 6px 1px;
+    font-family: var(--mono);
+    font-size: 18px;
+    letter-spacing: 0.005em;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color var(--fast) var(--ease);
+  }
+
+  /* hover: a pencil stroke that draws itself */
+  .primary a::after {
+    content: '';
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: 0;
+    height: 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4 C 20 2.4, 38 4.2, 56 3.2 S 86 2.6, 99 3.6' fill='none' stroke='%2357524C' stroke-width='1.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+      no-repeat center / 100% 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--med) var(--ease);
+  }
+  .primary a:hover {
+    color: var(--ink);
+  }
+  .primary a:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* active page: a thin, straight, dark rule */
+  .primary a[aria-current='page'] {
+    color: var(--ink);
+  }
+  .primary a[aria-current='page']::after {
+    background: var(--ink);
+    height: 1.5px;
+    bottom: 1px;
+    left: 0;
+    right: 0;
+    transform: none;
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+  }
+  .icon-btn:hover {
+    color: var(--ink);
+    background: rgba(248, 246, 242, 0.55);
+  }
+
+  .sound-toggle .waves {
+    display: none;
+  }
+  .sound-toggle[aria-pressed='true'] .waves {
+    display: inline;
+  }
+  .sound-toggle[aria-pressed='true'] .mute {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .site-header {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'logo tools'
+        'nav nav';
+      row-gap: 10px;
+      padding-top: 18px;
+    }
+    .h-left {
+      grid-area: logo;
+    }
+    .h-right {
+      grid-area: tools;
+    }
+    .primary {
+      grid-area: nav;
+      justify-self: center;
+    }
+    .primary ul {
+      gap: clamp(14px, 4.6vw, 24px);
+    }
+    .primary a {
+      font-size: 15.5px;
+    }
+  }
+
+  @media (max-width: 350px) {
+    .primary a {
+      font-size: 14px;
+    }
+    .primary ul {
+      gap: 11px;
+    }
+  }
+</style>

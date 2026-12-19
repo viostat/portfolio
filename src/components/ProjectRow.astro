@@ -1,0 +1,175 @@
+---
+/*
+ * One horizontal project listing: thumbnail on the left, title / description / metadata / tags on the right.
+ * Used for projects and for research entries shown alongside them.
+ */
+import type { ImageMetadata } from 'astro';
+import Thumb from './Thumb.astro';
+import TechnologyTag from './TechnologyTag.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  meta: (string | undefined)[];
+  tags: string[];
+  image?: ImageMetadata;
+  sketch?: string;
+  alt: string;
+  kind: 'photo' | 'illustration' | 'cad' | 'plot' | 'screenshot';
+  draft?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { href, title, description, meta, tags, image, sketch, alt, kind, draft, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const metaItems = meta.filter(Boolean);
+---
+
+<article class="row">
+  <a class="thumb-link" href={href} tabindex="-1" aria-hidden="true">
+    <Thumb image={image} sketch={sketch} alt={alt} kind={kind} />
+  </a>
+  <div class="body">
+    <Heading class="title">
+      <a href={href}>
+        <span class="t">{title}</span><span class="arrow" aria-hidden="true">&nbsp;↗</span>
+      </a>
+      {draft && <span class="draft">draft</span>}
+    </Heading>
+    <p class="desc">{description}</p>
+    {
+      metaItems.length > 0 && (
+        <p class="meta">
+          {metaItems.map((m, i) => (
+            <>
+              {i > 0 && <span class="dot" aria-hidden="true">·</span>}
+              <span>{m}</span>
+            </>
+          ))}
+        </p>
+      )
+    }
+    {
+      tags.length > 0 && (
+        <ul class="tags" aria-label="Topics and tools">
+          {tags.map((t) => (
+            <TechnologyTag label={t} />
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .thumb-link {
+    display: block;
+    margin-top: 4px;
+  }
+  .body {
+    min-width: 0;
+  }
+  .title {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 19px;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+  .title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .title a::after {
+    /* make the whole row clickable without nesting links */
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row {
+    position: relative;
+  }
+  .t {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .arrow {
+    display: inline-block;
+    color: var(--ink-2);
+    transition: transform var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .row:hover .t,
+  .title a:focus-visible .t {
+    color: #1f1d1b;
+    text-decoration-color: rgba(48, 46, 43, 0.55);
+  }
+  .row:hover .arrow {
+    transform: translate(2px, -2px);
+    color: var(--ink);
+  }
+  .row:hover :global(.thumb) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  .desc {
+    margin: 0 0 10px;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.6;
+    max-width: 62ch;
+  }
+  .meta {
+    margin: 0 0 12px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .dot {
+    margin: 0 0.55em;
+    color: var(--ink-3);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .draft {
+    margin-left: 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--red-text);
+    border: 1px dashed var(--red);
+    padding: 1px 5px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+  @media (max-width: 600px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .thumb-link {
+      max-width: 440px;
+    }
+  }
+</style>

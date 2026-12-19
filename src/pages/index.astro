@@ -1,159 +1,159 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
-import Awards from '../components/Awards.astro';
-import { profile, projects, skills } from '../data/content.ts';
+import Base from '../layouts/Base.astro';
+import ArmSketch from '../components/ArmSketch.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { published, byDateDesc, formatShort } from '../lib/content';
+import { projectRowProps, researchRowProps } from '../lib/listing';
 
-const [featured, ...rest] = projects;
+const projects = (await published('projects')).filter((p) => p.data.featured).map(projectRowProps);
+const research = (await published('research'))
+  .filter((r) => r.data.featured && !r.data.project)
+  .map(researchRowProps);
+const selected = [...projects, ...research].sort((a, b) => a.order - b.order).slice(0, 3);
+const notes = (await published('notes')).sort(byDateDesc).slice(0, 4);
 ---
 
-<Layout title="Aidan Can Erguner — Builder & Engineer">
-  <Nav />
-
-  <!-- HERO -->
-  <section id="top">
-    <div class="mx-auto flex min-h-dvh max-w-content flex-col justify-center px-6 pt-28 pb-16 md:px-10">
-      <div class="max-w-4xl">
-        <h1 class="font-display text-[clamp(2.75rem,9vw,8rem)] font-black leading-[0.88] tracking-tightest">
-          Aidan Can<br />Erguner
-        </h1>
-        <p class="mt-8 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
-          {profile.tagline}
+<Base>
+  <div class="wrap">
+    <section class="intro" aria-labelledby="hello">
+      <div class="intro-text">
+        <h1 id="hello" class="hello">Hi, I’m Aidan.</h1>
+        <p class="lede">
+          I study mechanical engineering at Worcester Polytechnic Institute. I like figuring out how things move, why they
+          behave the way they do, and whether I can build a better version.
         </p>
-        <div class="mt-10 flex flex-wrap items-center gap-4">
-          <a
-            href="#work"
-            class="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white"
-          >
-            View Work <span>&rarr;</span>
-          </a>
-          <a
-            href={profile.cv}
-            download
-            class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg hover:border-accent hover:text-accent-soft"
-          >
-            Download CV
-          </a>
-        </div>
+        <p>
+          I grew up in Istanbul, spent five seasons designing robots with FIRST Robotics Team 6838, and now spend most of my
+          time somewhere between CAD, Python and a piece of paper.
+        </p>
+        <p class="aside">
+          The arm on the right is a working sketch: drag the end effector and it follows, solved with inverse kinematics.
+        </p>
       </div>
-    </div>
-  </section>
-
-  <!-- RECOGNITION (top) -->
-  <Awards />
-
-  <main class="mx-auto max-w-content px-6 md:px-10">
-    <!-- WORK -->
-    <section id="work" class="scroll-mt-24 py-20 md:py-28">
-      <div class="flex items-baseline justify-between">
-        <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
-          <span class="text-accent">01</span> / Selected Work
-        </h2>
-        <span class="font-mono text-xs text-faint">{projects.length} projects</span>
+      <div class="intro-sketch">
+        <ArmSketch />
       </div>
+    </section>
 
-      <!-- Featured -->
-      <article class="mt-10 block rounded-2xl border border-line bg-surface p-8 md:p-12">
-        <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <div class="max-w-2xl">
-            <div class="flex items-center gap-4">
-              <span class="font-mono text-[0.7rem] uppercase tracking-widest text-accent">Featured</span>
-              <span class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">{featured.kind} · {featured.year}</span>
-            </div>
-            <h3 class="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-fg md:text-5xl">
-              {featured.title}
-            </h3>
-            <p class="mt-4 text-base leading-relaxed text-muted md:text-lg">{featured.blurb}</p>
-            <ul class="mt-6 flex flex-wrap gap-2">
-              {featured.tags.map((t) => (
-                <li class="rounded-full border border-line px-3 py-1 font-mono text-[0.68rem] text-faint">{t}</li>
-              ))}
-            </ul>
+    {
+      selected.length > 0 && (
+        <section class="selected" aria-labelledby="selected-title">
+          <div class="section-head">
+            <h2 id="selected-title" class="section-title">Selected projects</h2>
+            <a class="ink-link" href="/projects/">
+              All projects <span class="arrow">↗</span>
+            </a>
           </div>
-          <span class="hidden shrink-0 font-mono text-sm text-faint md:inline-flex md:items-center md:gap-2">01</span>
-        </div>
-      </article>
+          <div class="rows">
+            {selected.map((p) => (
+              <ProjectRow {...p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
 
-      <!-- Grid of the rest -->
-      <div class="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-        {
-          rest.map((p, i) => (
-            <article class="flex flex-col bg-surface p-7">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">{p.kind}</span>
-                <span class="font-mono text-xs text-accent/70">0{i + 2}</span>
-              </div>
-              <h3 class="mt-5 font-display text-xl font-semibold leading-tight tracking-tight text-fg">
-                {p.title}
-              </h3>
-              <p class="mt-3 flex-1 text-sm leading-relaxed text-muted">{p.blurb}</p>
-              <ul class="mt-6 flex flex-wrap gap-2">
-                {p.tags.slice(0, 3).map((t) => (
-                  <li class="rounded-full border border-line px-2.5 py-1 font-mono text-[0.66rem] text-faint">{t}</li>
-                ))}
-              </ul>
-              <span class="mt-4 font-mono text-xs text-faint">{p.year}</span>
-            </article>
-          ))
-        }
-      </div>
-    </section>
+    {
+      notes.length > 0 && (
+        <section class="recent" aria-labelledby="notes-title">
+          <div class="section-head">
+            <h2 id="notes-title" class="section-title">Recent notes</h2>
+            <a class="ink-link" href="/notes/">
+              All notes <span class="arrow">↗</span>
+            </a>
+          </div>
+          <ul class="note-list">
+            {notes.map((n) => (
+              <li>
+                <time class="mono">{formatShort(n.data.date)}</time>
+                <a href={`/notes/${n.id}/`}>{n.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
 
-    <!-- ABOUT -->
-    <section id="about" class="scroll-mt-24 border-t border-line py-20 md:py-28">
-      <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
-        <span class="text-accent">02</span> / About
-      </h2>
-
-      <div class="mt-10 max-w-3xl">
-        {profile.about.map((para) => (
-          <p class="mb-5 text-lg leading-relaxed text-fg/90 md:text-xl md:leading-relaxed">{para}</p>
-        ))}
-        <p class="mt-8 font-mono text-xs uppercase tracking-widest text-faint">
-          Currently — mentoring FRC, and building models I can validate against real data.
-        </p>
-      </div>
-
-      <div class="mt-12">
-        <h3 class="font-mono text-[0.7rem] uppercase tracking-widest text-faint">Skills</h3>
-        <ul class="mt-4 flex flex-wrap gap-2">
-          {skills.map((s) => (
-            <li class="rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted">{s}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="scroll-mt-24 border-t border-line py-20 md:py-32">
-      <h2 class="font-mono text-xs uppercase tracking-[0.25em] text-faint">
-        <span class="text-accent">03</span> / Contact
-      </h2>
-      <p class="mt-8 max-w-3xl font-display text-[clamp(2rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-tightest">
-        Let&rsquo;s build<br />something measurable.
-      </p>
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <a
-          href={`mailto:${profile.email}`}
-          class="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white"
-        >
-          {profile.email} <span>&rarr;</span>
-        </a>
-        <a
-          href={profile.cv}
-          download
-          class="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest text-fg hover:border-accent hover:text-accent-soft"
-        >
-          Download CV
-        </a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="border-t border-line">
-    <div class="mx-auto flex max-w-content flex-col gap-2 px-6 py-8 font-mono text-xs text-faint md:flex-row md:items-center md:justify-between md:px-10">
-      <span>&copy; {new Date().getFullYear()} Aidan Can Erguner</span>
-      <a href="#top" class="hover:text-fg">↑ Back to top</a>
-    </div>
-  </footer>
-</Layout>
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(36px, 7vw, 84px) 0 clamp(48px, 8vw, 96px);
+  }
+  .hello {
+    margin: 0 0 22px;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: clamp(29px, 3.6vw, 36px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .intro-text p {
+    margin: 0 0 16px;
+    max-width: 46ch;
+  }
+  .lede {
+    font-size: 19px;
+    line-height: 1.6;
+  }
+  .intro-text p:not(.lede) {
+    color: var(--ink-2);
+  }
+  .aside {
+    font-size: 15px;
+    margin-top: 22px !important;
+  }
+  .intro-sketch {
+    max-width: 440px;
+    width: 100%;
+    justify-self: end;
+  }
+  .selected,
+  .recent {
+    padding-top: 8px;
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 5vw, 56px);
+  }
+  .recent {
+    margin-top: clamp(64px, 8vw, 96px);
+  }
+  .note-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .note-list li {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    padding: 8px 0;
+  }
+  .note-list time {
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .note-list a {
+    color: var(--ink);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 820px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .intro-sketch {
+      justify-self: center;
+      max-width: 420px;
+    }
+    .aside {
+      display: none;
+    }
+  }
+</style>

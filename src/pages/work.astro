@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import ExperienceEntry from '../components/ExperienceEntry.astro';
+import { published, byOrder } from '../lib/content';
+
+const all = (await published('work')).sort(byOrder);
+const experience = all.filter((e) => e.data.kind === 'experience');
+const education = all.filter((e) => e.data.kind === 'education');
+---
+
+<Base title="Work" description="Aidan Erguner's engineering experience: robotics, rocketry, a software internship, and mechanical engineering at WPI.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-title">Work</h1>
+      <p class="page-intro">Where I have worked, built and taught, most recent first.</p>
+    </header>
+
+    {
+      experience.length > 0 && (
+        <section aria-labelledby="exp">
+          <h2 id="exp" class="group mono">Experience</h2>
+          <div class="list">
+            {experience.map((e) => (
+              <ExperienceEntry entry={e} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      education.length > 0 && (
+        <section aria-labelledby="edu" class="edu">
+          <h2 id="edu" class="group mono">Education</h2>
+          <div class="list">
+            {education.map((e) => (
+              <ExperienceEntry entry={e} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .group {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 8px 0 22px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .edu {
+    margin-top: clamp(56px, 7vw, 80px);
+  }
+</style>

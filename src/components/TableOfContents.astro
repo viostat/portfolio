@@ -1,0 +1,62 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2);
+---
+
+{
+  items.length > 2 && (
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ol>
+        {items.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .toc-title {
+    margin: 0 0 10px;
+    color: var(--ink-3);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: toc;
+  }
+  li {
+    counter-increment: toc;
+    margin: 0 0 7px;
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+  }
+  li::before {
+    content: counter(toc, decimal-leading-zero);
+    color: var(--ink-3);
+  }
+  a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+</style>

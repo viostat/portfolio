@@ -1,0 +1,58 @@
+---
+/*
+ * A row of small images, each with its own caption. Good for design iterations or before/after pairs.
+ *   <ProjectGallery items={[{ src: a, alt: '...', caption: 'Iteration 1' }, { src: b, alt: '...', caption: 'Iteration 2' }]} />
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  items: { src: ImageMetadata; alt: string; caption?: string }[];
+  caption?: string;
+}
+const { items, caption } = Astro.props;
+---
+
+<figure class="gallery">
+  <div class="grid" style={`--n:${Math.min(items.length, 3)}`}>
+    {
+      items.map((it) => (
+        <div class="cell">
+          <div class="mount">
+            <Image src={it.src} alt={it.alt} widths={[340, 680]} sizes="(max-width: 640px) 100vw, 340px" />
+          </div>
+          {it.caption && <p class="cell-cap">{it.caption}</p>}
+        </div>
+      ))
+    }
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .gallery {
+    margin: 34px 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grid :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .cell-cap,
+  figcaption {
+    margin: 8px 0 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

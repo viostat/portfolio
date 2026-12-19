@@ -1,0 +1,161 @@
+---
+title: Primes plus palindromes
+summary: Is every integer from 3 upward a prime plus a palindrome? I checked every case up to a billion, proved two facts that explain where it gets tight, and built a probability model for what lies beyond.
+abstract: I conjecture that every integer n ≥ 3 can be written as n = p + q, with p prime and q a positive decimal palindrome. I verify this for every n up to 10⁹ with no exceptions, prove two elementary lemmas that explain where representations are scarce, and give a Cramér-type probability model that matches the average number of representations to within 11% and makes a counterexample beyond 10⁹ astronomically unlikely. This is computational evidence, not a proof.
+date: 2026-09-01
+period: Sep 2026
+authors: [A. Erguner]
+area: Number theory
+status: Working paper
+tools: [Python, C]
+tags: [Number Theory, Computation, Python, C, Probabilistic Models]
+sketch: rn
+thumbnailAlt: Plot of r(n), the number of ways to write n as a prime plus a palindrome, for n up to 1500.
+thumbnailKind: plot
+links:
+  - label: OEIS A094235
+    href: https://oeis.org/A094235
+featured: true
+order: 1
+---
+
+## The question
+
+Goldbach's conjecture says every even integer greater than 2 is a sum of two primes. It has been checked into the quintillions and is still unproven. It belongs to a family of problems in additive number theory: take two sets of integers, add one member of each, and ask whether every integer can be reached. Primes plus primes is Goldbach. Primes plus powers of two is Romanov's problem. Primes plus Fibonacci numbers, and primes plus practical numbers, have been studied too.
+
+One family seemed to be missing from that list: the **palindromes**, positive integers that read the same forwards and backwards, such as 5, 22, 131 and 10301. Palindromes are defined by how a number is *written*, not by any algebraic property, yet they appear in real theorems. Every positive integer is a sum of three palindromes, and almost all palindromes are composite. I propose:
+
+> **Conjecture 1.** Every integer $n \ge 3$ can be written as $n = p + q$, where $p$ is prime and $q \ge 1$ is a decimal palindrome.
+
+The bound is forced: the smallest possible sum is $2 + 1 = 3$. A palindrome may be a single digit, leading zeros are not allowed, $0$ is excluded, and $p$ may be $2$.
+
+Small cases work by hand. For $n = 10$, subtracting each palindrome below it leaves $9, 8, \mathbf{7}, 6, \mathbf{5}, 4, \mathbf{3}, \mathbf{2}$, and four of those are prime. Write $r(n)$ for the number of palindromes $q \le n - 2$ with $n - q$ prime. Then $r(10) = 4$, and the conjecture says $r(n) \ge 1$ for every $n \ge 3$.
+
+What makes this interesting is how *rare* palindromes are. Up to one million there are 78,498 primes but only 1,998 palindromes. In Goldbach's problem both ingredients are plentiful. Here one is scarce, and the claim is that it still reaches every integer.
+
+The counting function nearly exists already. OEIS entry [A094235](https://oeis.org/A094235) (2004) counts the ways to write $n$ as a prime plus a palindrome, but treats $0$ as a palindrome, so it equals $r(n) + 1$ when $n$ is prime and $r(n)$ otherwise. I checked this against all 105 of its listed terms. With $0$ allowed, every prime is trivially representable as $n + 0$, so the version with $q \ge 1$ is the one with content. The entry records no conjecture or analysis, and I couldn't find the conjecture anywhere in the literature or the OEIS.
+
+Try it. The explorer lists every representation of the number you type, computed in your browser:
+
+<PrimeExplorer />
+
+## Counting palindromes
+
+A palindrome is fixed by its first half, because the mirror condition decides the rest. Two-digit palindromes look like $\overline{aa}$ (9 of them), three-digit like $\overline{aba}$ (90), four-digit like $\overline{abba}$ (90 again). In general, lengths $2k - 1$ and $2k$ each contribute exactly $9 \cdot 10^{k-1}$ palindromes. Writing $P(x)$ for the number of palindromes up to $x$:
+
+| $x$ | $10$ | $10^2$ | $10^3$ | $10^4$ | $10^5$ | $10^6$ | $10^7$ | $10^8$ | $10^9$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $P(x)$ | 9 | 18 | 108 | 198 | 1,098 | 1,998 | 10,998 | 19,998 | 109,998 |
+
+Two things in this table matter later. A palindrome near $10^d$ has about $d/2$ free digits, so $P(x)$ grows like $\sqrt{x}$, staying roughly between $2\sqrt{x}$ and $3.5\sqrt{x}$. Primes are far denser: near a large $m$, about one integer in $\ln m$ is prime. And because lengths $2k-1$ and $2k$ contribute the same count, the supply grows like a staircase. It jumps at odd digit lengths and stalls through even ones.
+
+## Two simple facts
+
+**Lemma 1 (parity).** If $n = p + q$ with $p$ an odd prime, then $q$ and $n$ have opposite parity. The only way around this is $p = 2$, which needs $n - 2$ to be a palindrome.
+
+*Proof.* Every prime except 2 is odd, and subtracting an odd number flips parity. ∎
+
+A palindrome's last digit equals its first, and each leading digit is equally common, so $5/9$ of palindromes are odd and only $4/9$ even. It is the odd $n$ that need the even ones.
+
+**Lemma 2 (eleven).** Every palindrome with an even number of digits is divisible by 11.
+
+*Proof.* An integer is divisible by 11 exactly when the alternating sum of its digits is, because $10 \equiv -1 \pmod{11}$, so place values alternate between $+1$ and $-1$. In an even-length palindrome, each digit and its mirror image sit an odd distance apart, so they carry opposite signs and cancel. For $\overline{abba}$: $a - b + b - a = 0$. ∎
+
+So if 11 divides $n$, then 11 also divides $n - q$ for every even-length palindrome $q$, and $n$ loses half of its supply. An odd multiple of 11 is squeezed by both lemmas at once, and the data shows it: the integers with the fewest representations are all of this form.
+
+## Checking every integer up to a billion
+
+The verifier has three parts:
+
+1. a bit-packed sieve of Eratosthenes up to $10^9$, so testing whether $n - q$ is prime is a single bit lookup;
+2. the 109,998 palindromes up to $10^9$, generated in increasing order by mirroring halves;
+3. for each $n$, a walk through the palindromes that stops at the first prime difference.
+
+Each candidate succeeds with probability about $1/\ln n$, so the expected walk length is about $\ln n$. The measured average was 19.68, against $\ln 10^9 \approx 20.7$. I implemented everything twice, once building palindromes by mirroring halves and once by string reversal, and the two programs agree on every statistic they share. Python handles the search comfortably up to about $10^7$. The $10^9$ run used a line-for-line C translation.
+
+> **Theorem.** Conjecture 1 holds for every integer $3 \le n \le 10^9$.
+
+This is a computational result: it covers exactly the integers checked and nothing beyond. Three findings from the run:
+
+- No $n$ up to $10^9$ needed a palindrome larger than 47,974, which is only the 578th palindrome.
+- Only seven integers up to $10^7$ have exactly one representation ($121 = 113 + 8$ is one of them), and only 103 have $r(n) \le 3$, the largest being 28,457.
+- The extreme cases follow the two lemmas exactly. $121 = 11^2$ is odd and divisible by 11, and so is every $n > 1000$ with $r(n) \le 3$.
+
+The core of the verifier, in Python:
+
+```python
+def verify(N):
+    """Check the conjecture for every 3 <= n <= N."""
+    is_prime = primes_up_to(N)        # sieve of Eratosthenes
+    pals = palindromes_up_to(N)       # increasing order, by mirroring halves
+    failures = 0
+    for n in range(3, N + 1):
+        found = False
+        for q in pals:
+            if q > n - 2:
+                break
+            if is_prime[n - q]:
+                found = True          # smallest usable palindrome for this n
+                break
+        if not found:
+            failures += 1
+            print("NO REPRESENTATION:", n)
+    print(f"checked 3..{N}, failures = {failures}")
+```
+
+## How many representations, and a model
+
+Verification says nothing about $n > 10^9$, and a proof looks out of reach. The standard next step, going back to Hardy and Littlewood, is a heuristic: treat the primes as random, work out what the data should look like, test that against the data, and only then extrapolate.
+
+Primes aren't random, but for averages it works remarkably well to treat a large odd $m$ as prime with probability $2/\ln m$, independently (Cramér's model). The expected value of $r(n)$ is then a sum over the *usable* palindromes, the ones the two lemmas allow:
+
+<Equation n="1" tex="E(n) \;=\; \sum_{\substack{q \text{ usable} \\ q \le n-2}} \frac{2}{\ln(n-q)} \;\approx\; (\text{usable count}) \times \frac{2}{\ln n}." />
+
+The usable palindromes are a fixed fraction of the roughly $\sqrt{n}$ below $n$, so $E(n)$ grows like $\sqrt{n}/\ln n$. The model predicts more than that every $n$ is representable: it predicts that $r(n)$ grows without bound.
+
+| Range | min $r(n)$ | attained at | mean $r(n)$ | model (1) |
+| --- | --- | --- | --- | --- |
+| $[10, 10^2)$ | 2 | 17 | 3.50 | 3.91 |
+| $[10^2, 10^3)$ | 1 | 121 | 11.31 | 11.85 |
+| $[10^3, 10^4)$ | 5 | 7,293 | 18.95 | 18.55 |
+| $[10^4, 10^5)$ | 2 | 14,267 | 64.48 | 63.95 |
+| $[10^5, 10^6)$ | 34 | 964,249 | 122.30 | 118.36 |
+
+<TechnicalCaption label="Table 2.">r(n) computed exactly for every n ≤ 10⁶, with the model averaged over sample points across each range.</TechnicalCaption>
+
+The model matches the measured mean within 11% everywhere, and within a few percent from $10^3$ on. It also matches the extremes: the minima sit where the usable supply is thinnest, at odd multiples of 11 just after the staircase has stalled.
+
+<Figure kind="plot" sketch="rn" caption="r(n) for every n from 3 to 3,000, computed when this page was built. Each dot is one value of n. Red: odd multiples of 11, which the two lemmas restrict to even, odd-length palindromes. Blue: the model E(n) from eq. (1), averaged over short windows." />
+
+If successes arrive independently with expected count $E$, the chance of no success at all is about $e^{-E}$. The expected number of counterexamples beyond $10^9$ is then a sum of $e^{-E(n)}$, and all it needs is a floor for $E(n)$. The staircase provides one. For every $n$ between $10^9$ and $10^{10}$, the odd-length palindromes below $n$ include all $9 + 90 + 900 + 9000 + 90000 = 99{,}999$ of those below $10^9$. In the worst case, with $n$ odd and divisible by 11, the lemmas leave the even ones among these, $44{,}444$ palindromes, so
+
+$$
+E(n) \;\ge\; 44{,}444 \times \frac{2}{\ln 10^{10}} \;\approx\; 3860,
+$$
+
+and each such $n$ fails with probability below $e^{-3860} < 10^{-1676}$. The whole block contributes less than $10^{-1666}$, later blocks even less, and the expected number of counterexamples beyond $10^9$ is under $10^{-1600}$. That is evidence, not proof, but it is the same kind of evidence that supports Goldbach. It also suggests a sharper statement:
+
+> **Conjecture 2.** $r(n) \to \infty$ as $n \to \infty$, growing like $\sqrt{n} / \ln n$.
+
+## What is and isn't established
+
+The unconditional content is small but real: the palindrome count, the two lemmas, and the computational theorem up to $10^9$. Everything else depends on Cramér's model. The model has earned some trust by matching the data (the search's running time, the mean of $r(n)$, and where the extreme cases fall), but finite verification deserves caution. Conjectures of this kind have failed far beyond $10^9$ before.
+
+## Open questions
+
+1. Prove that *almost all* integers satisfy Conjecture 1, using Col's results on palindromes in residue classes and a variance bound on $r(n)$.
+2. Extend the verification to $10^{11}$ with a segmented sieve.
+3. Study other bases. Even-length base-$b$ palindromes are divisible by $b + 1$, but the filters differ in strength. In base 2 every palindrome is odd, which severely restricts the odd integers.
+4. Annotate and extend OEIS A094235, whose data stops at $n = 104$ and whose stated offset disagrees with its own data, and submit $r(n)$ (with $q \ge 1$) and the smallest-usable-palindrome sequence as new entries.
+
+## References
+
+<ol class="references">
+  <li>W. D. Banks, D. N. Hart and M. Sakata, Almost all palindromes are composite, <em>Math. Res. Lett.</em> 11 (2004), 853–868.</li>
+  <li>J. Cilleruelo, F. Luca and L. Baxter, Every positive integer is a sum of three palindromes, <em>Math. Comp.</em> 87 (2018), 3023–3055.</li>
+  <li>S. Col, Palindromes dans les progressions arithmétiques, <em>Acta Arith.</em> 137 (2009), 1–41.</li>
+  <li>G. H. Hardy and J. E. Littlewood, Some problems of ‘Partitio Numerorum’ III: On the expression of a number as a sum of primes, <em>Acta Math.</em> 44 (1923), 1–70.</li>
+  <li>OEIS Foundation Inc., <em>The On-Line Encyclopedia of Integer Sequences</em>, <a href="https://oeis.org/A094235">A094235</a>: Number of ways n can be written as the sum of a prime and a palindrome (J. Earls, 2004).</li>
+  <li>N. P. Romanoff, Über einige Sätze der additiven Zahlentheorie, <em>Math. Ann.</em> 109 (1934), 668–678.</li>
+  <li>Z.-W. Sun, Mixed sums of primes and other terms, in <em>Additive Number Theory</em>, Springer, New York, 2010, 341–353.</li>
+</ol>

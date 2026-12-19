@@ -1,0 +1,38 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { published, byDateDesc, formatMonth } from '../../lib/content';
+import { mdxComponents } from '../../lib/mdx-components';
+
+export const getStaticPaths = (async () => {
+  // Entries that point at a project case study don't get a page of their own.
+  const all = (await published('research')).filter((e) => !e.data.project).sort(byDateDesc);
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'research'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+---
+
+<CaseStudy
+  title={d.title}
+  summary={d.summary}
+  description={d.abstract}
+  section={{ href: '/research/', label: 'research' }}
+  headings={headings}
+  draft={d.draft}
+  meta={[
+    { label: 'Date', value: formatMonth(d.date) },
+    { label: 'Authors', value: d.authors.join(', ') },
+    { label: 'Area', value: d.area },
+    { label: 'Status', value: d.status },
+    { label: 'Tools', value: d.tools.join(', ') },
+  ]}
+>
+  <Content components={mdxComponents} />
+</CaseStudy>
