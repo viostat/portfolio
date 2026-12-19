@@ -19,6 +19,13 @@ export function person() {
     familyName: site.familyName,
     url: `${base}/`,
     mainEntityOfPage: `${base}/about/`,
+    image: {
+      '@type': 'ImageObject',
+      url: `${base}/aidan-can-erguner.jpg`,
+      width: 800,
+      height: 1000,
+      caption: site.nativeName,
+    },
     description: site.description,
     jobTitle: 'Mechanical engineering student',
     affiliation: {

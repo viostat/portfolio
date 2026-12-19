@@ -47,7 +47,7 @@ src/
   assets/               images that go through Astro's optimiser (put project photos here)
   components/           page parts; sketches/ holds the build-time r(n) plot (computed data, not a drawing)
   layouts/              Base (every page) and CaseStudy (projects, research, notes)
-  lib/                  small helpers: IK solver, primes, 2-opt, sounds, formatting
+  lib/                  small helpers: primes, structured data, sounds, formatting
   pages/                one file per route
   styles/               global.css (tokens and base), prose.css (long-form text)
 public/                 copied as-is: favicon, og.png, _headers

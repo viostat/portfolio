@@ -8,7 +8,6 @@ import Note from '../components/Note.astro';
 import ProjectGallery from '../components/ProjectGallery.astro';
 import TechnicalCaption from '../components/TechnicalCaption.astro';
 import PrimeExplorer from '../components/PrimeExplorer.astro';
-import ArmSketch from '../components/ArmSketch.astro';
 
 export const mdxComponents = {
   Figure,
@@ -17,5 +16,4 @@ export const mdxComponents = {
   ProjectGallery,
   TechnicalCaption,
   PrimeExplorer,
-  ArmSketch,
 };
