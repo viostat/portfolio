@@ -26,7 +26,7 @@ export async function GET(context: APIContext) {
     link: `/notes/${n.id}/`,
   }));
   return rss({
-    title: `${site.name} — new work`,
+    title: `${site.name} · new work`,
     description: site.description,
     site: context.site ?? site.url,
     items: [...projects, ...research, ...notes].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime()),

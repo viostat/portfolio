@@ -5,6 +5,8 @@ private. Nothing on this list appears on the public site as a placeholder.
 
 ## To review now
 
+- [ ] **Hidden for now:** BusRoute and Primes plus palindromes are set to `draft: true`. Delete that line in each file's front matter to bring them back. The About bio no longer mentions them, so restore those two sentences too if you want them there.
+
 - [ ] **Read the parts written in your voice** and change anything you disagree with:
   - `projects/busroute.mdx`, "Limitations": the asymmetric 2-opt comparison, the last stop never moving, unreachable
     students silently left off the sheet, and capacity not being used in routing. All come from reading the

@@ -1,7 +1,7 @@
 ---
 title: Modelling an airsoft BB's trajectory
-summary: Three models of a 0.20 g airsoft BB's flight. One of them is a closed-form trajectory with drag, checked against my own RK4 integrator and mapped for where it stays accurate.
-description: I modelled a 6 mm airsoft BB three ways. A drag-free parabola, an approximate closed-form solution with quadratic drag, and the full equations solved with an RK4 integrator I wrote myself. Then I worked out over which angles and drag values the closed form stays within 5 cm of the exact solution.
+summary: Three models of a 0.20 g airsoft BB's flight. One of them is a closed-form trajectory with drag that I checked against my own RK4 integrator and mapped for where it stays accurate.
+description: I modelled a 6 mm airsoft BB three ways. A drag-free parabola, an approximate closed-form solution with quadratic drag and the full equations solved with an RK4 integrator I wrote myself. Then I worked out over which angles and drag values the closed form stays within 5 cm of the exact solution.
 date: 2026-03-09
 period: Early 2026
 team: Individual
@@ -23,74 +23,74 @@ import thresholds from '../../assets/projects/airsoft/thresholds.png';
 
 ## The question
 
-I played a lot of airsoft at around twelve, and I was always surprised by how unpredictable a small plastic ball could be. Some shots went exactly where I aimed, and others dropped early or sailed over. A standard BB is a 6 mm plastic sphere of about 0.20 g, fired at 90 to 120 m/s. At those speeds, air drag on it can be an order of magnitude larger than its weight, so the textbook parabola isn't a good description. I wanted to find a formula for the BB's height as a function of distance that accounts for drag, and to know exactly when that formula can be trusted.
+I played a lot of airsoft at around twelve and I was always surprised by how unpredictable a small plastic ball could be. Some shots went exactly where I aimed and others dropped early or sailed over. A standard BB is a 6 mm plastic sphere of about 0.20 g fired at 90 to 120 m/s. At those speeds the air drag on it can be an order of magnitude larger than its weight. So the textbook parabola isn't a good description. I wanted a formula for the BB's height as a function of distance that accounts for drag. I also wanted to know exactly when that formula can be trusted.
 
 ## Three models
 
-I assumed a smooth, non-spinning sphere, no wind, constant air density ($\rho = 1.225$ kg/m³) and a constant drag coefficient $C_d = 0.47$. Quadratic drag then gives
+I assumed a smooth sphere with no spin and no wind. I also assumed a constant air density ($\rho = 1.225$ kg/m³) and a constant drag coefficient $C_d = 0.47$. Quadratic drag then gives
 
 $$
-\dot v_x = -k\,v_x |v|, \qquad \dot v_y = -g - k\,v_y |v|,
+\dot v_x = -k\,v_x |v|, \qquad \dot v_y = -g - k\,v_y |v|.
 $$
 
-where $k = \rho S C_d / 2m$ and $S$ is the BB's frontal area. For this BB, $k \approx 0.0407\ \mathrm{m^{-1}}$.
+Here $k = \rho S C_d / 2m$ and $S$ is the BB's frontal area. For this BB $k \approx 0.0407\ \mathrm{m^{-1}}$.
 
-**Model 1: no drag.** The usual parabola. Fired level from shoulder height (1.5 m) at 90 m/s, the muzzle speed I measured with a chronograph, it predicts a range of about 50 m.
+**Model 1: no drag.** This is the usual parabola. I measured the muzzle speed with a chronograph at 90 m/s. Fired level from shoulder height (1.5 m) at that speed the parabola predicts a range of about 50 m.
 
-**Model 2: approximate drag, in closed form.** For a nearly flat shot, $|v| \approx v_x$. The equations then decouple and can be integrated exactly. Eliminating time gives the height as a function of horizontal distance:
+**Model 2: approximate drag in closed form.** For a nearly flat shot $|v| \approx v_x$. The equations then decouple and can be integrated exactly. Eliminating time gives the height as a function of horizontal distance:
 
 $$
 \begin{aligned}
 y(x) &= y_0 + x\tan\theta_0 \\
-&\quad - \frac{g}{2}\left(\frac{u}{v_{x0}\,k}\right)^{2}\left[\frac12 + \frac1u - \frac{kx}{u^2}\right],
+&\quad - \frac{g}{2}\left(\frac{u}{v_{x0}\,k}\right)^{2}\left[\frac12 + \frac1u - \frac{kx}{u^2}\right]
 \end{aligned}
 $$
 
-where $u = e^{kx}-1$. As $k \to 0$ the bracket tends to 1 and the parabola comes back, which I used as a check.
+with $u = e^{kx}-1$. As $k \to 0$ the bracket tends to 1 and the parabola comes back. I used that as a check.
 
-**Model 3: the full equations, numerically.** I wrote a fourth-order Runge–Kutta integrator in Python myself, rather than calling a library, and solved the coupled equations with no approximation.
+**Model 3: the full equations solved numerically.** I wrote a fourth-order Runge-Kutta integrator in Python myself instead of calling a library. It solves the coupled equations with no approximation.
 
 ## Results
 
-Models 2 and 3 agree so closely that the curves can't be told apart. Both put the landing point at about 30.2 m, so drag cuts the range by roughly 40% compared with the parabola.
+Models 2 and 3 agree so closely that the curves can't be told apart. Both put the landing point at about 30.2 m. So drag cuts the range by roughly 40% compared with the parabola.
 
 <Figure
   src={trajectory}
-  alt="Speed falling from 90 to about 27 m/s, and height falling from 1.5 m to the ground at about 30 m, with the numerical and analytical curves on top of each other."
+  alt="Speed falling from 90 to about 27 m/s and height falling from 1.5 m to the ground at about 30 m. The numerical and analytical curves lie on top of each other."
   kind="plot"
   caption="Speed and height against distance for a level shot at 90 m/s. The closed form (dashed) lies on top of the RK4 solution (solid)."
 />
 
-The difference only shows up when plotted on its own. The worst height error is 0.9 mm, at the landing point.
+The difference only shows up when it is plotted on its own. The worst height error is 0.9 mm at the landing point.
 
 <Figure
   src={modelError}
-  alt="Two error plots. Speed error grows to about -70 mm/s and height error to -0.9 mm at 30.2 m."
+  alt="Two error plots. Speed error grows to about -70 mm/s and height error grows to -0.9 mm at 30.2 m."
   kind="plot"
-  caption="Closed form minus RK4. Left: speed error in mm/s. Right: height error in mm, largest at the landing point."
+  caption="Closed form minus RK4. Left: speed error in mm/s. Right: height error in mm. It is largest at the landing point."
 />
 
 ## Where the formula holds
 
-The approximation $|v| \approx v_x$ gets worse as the shot gets steeper or the drag gets stronger. I set a tolerance of 5 cm, small next to a human-sized target. Then I varied one parameter at a time and used a binary search to find where the closed form's worst error first reaches that tolerance:
+The approximation $|v| \approx v_x$ gets worse as the shot gets steeper or the drag gets stronger. I set a tolerance of 5 cm because that is small next to a human-sized target. Then I varied one parameter at a time. A binary search found where the closed form's worst error first reaches that tolerance:
 
 $$
-\theta_0 \le 6.2^\circ, \qquad k \le 0.373\ \mathrm{m^{-1}},
+\theta_0 \le 6.2^\circ, \qquad k \le 0.373\ \mathrm{m^{-1}}.
 $$
 
-the second being about nine times the baseline drag. Muzzle speed never reached the threshold in the range I tested. The launch angle is the binding limit, and it is comfortably above the angles used in real play, where shots are almost always fired nearly flat.
+The drag limit is about nine times the baseline drag. Muzzle speed never reached the threshold in the range I tested. The launch angle is the binding limit and it is comfortably above the angles used in real play. Shots there are almost always fired nearly flat.
 
 <Figure
   src={thresholds}
-  alt="Two error curves that just touch the -5 cm tolerance line at the end of flight: one at 6.2 degrees, one at k = 0.373."
+  alt="Two error curves that just touch the -5 cm tolerance line at the end of flight. One is at 6.2 degrees and the other at k = 0.373."
   kind="plot"
   caption="The closed form's error at the two thresholds. Each curve just touches the ±5 cm lines (dashed) at the end of the flight."
 />
 
-I also turned the error into a probability. Assuming a shot lands at a random point on a human-sized target, the worst-case chance that the model's error alone turns a hit into a miss is 1.5%.
+I also turned the error into a probability. Assume a shot lands at a random point on a human-sized target. Then the worst-case chance that the model's error alone turns a hit into a miss is 1.5%.
 
 ## Limitations
 
-- **Hop-up.** Almost every airsoft gun puts backspin on the BB with a rubber nub in the barrel. The resulting Magnus lift can make a BB rise before it drops. Including it adds a lift term and an equation for the spin, which breaks the separable solution, so a drag-only model can't capture the effect that matters most in real airsoft.
-- **Model checked against model.** RK4 verifies the *approximation*, not the *physics*. I never measured a real BB's flight, so the 0.9 mm figure says how close the formula is to the full drag model, not how close either is to reality. A high-speed camera or a row of paper screens would test the drag model itself.
-- **Constant drag coefficient.** $C_d$ changes with Reynolds number as the BB slows down. 0.47 is a textbook value for a smooth sphere, not a measurement.
+- **Hop-up.** Almost every airsoft gun puts backspin on the BB with a rubber nub in the barrel. The resulting Magnus lift can make a BB rise before it drops. Including it adds a lift term and an equation for the spin. That breaks the separable solution. So a drag-only model can't capture the effect that matters most in real airsoft.
+- **Model checked against model.** RK4 verifies the *approximation* and not the *physics*. I never measured a real BB's flight. The 0.9 mm figure says how close the formula is to the full drag model. It says nothing about how close either is to reality. A high-speed camera or a row of paper screens would test the drag model itself.
+- **Constant drag coefficient.** $C_d$ changes with Reynolds number as the BB slows down. The value 0.47 is a textbook figure for a smooth sphere and not a measurement.

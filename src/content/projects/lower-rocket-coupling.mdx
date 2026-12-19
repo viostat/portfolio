@@ -1,15 +1,15 @@
 ---
 title: Lower rocket coupling
-summary: The two-piece aluminium joint between the upper and lower airframe of WPI's 30,000 ft student rocket, which I took from a blank page through its Critical Design Review.
-description: For the WPI High Power Rocketry Club's 30K rocket, I designed the coupling that joins the upper and lower airframe just above the motor section. I scripted three concepts into Onshape, ran FEA on them, presented one at PDR, redesigned it when the airbrakes moved, and checked the team's bending loads before presenting it at CDR.
+summary: The two-piece aluminium joint between the upper and lower airframe of WPI's 30000 ft student rocket. I took it from a blank page through its Critical Design Review.
+description: For the WPI High Power Rocketry Club's 30K rocket I designed the coupling that joins the upper and lower airframe just above the motor section. I scripted three concepts into Onshape, ran FEA on them, presented one at PDR, redesigned it when the airbrakes moved and checked the team's bending loads before presenting it at CDR.
 date: 2026-12-03
-period: Sep 2026 – present
+period: Sep 2026 to present
 duration: One semester so far
-team: 30K Structures, WPI High Power Rocketry Club
+team: 30K Structures at the WPI High Power Rocketry Club
 contribution: Design of the coupling, concept scripting, early FEA, load checks, review slides and presentations
 tools: [Onshape, Onshape API, Python, scikit-fem, gmsh, MATLAB]
 status: In progress
-result: Presented at the Critical Design Review, 3 Dec 2026
+result: Presented at the Critical Design Review on 3 Dec 2026
 tags: [Structures, CAD, FEA, Rocketry, Design review]
 thumbnail: ../../assets/projects/coupling/cutaway.png
 thumbnailAlt: CAD cutaway of the lower rocket coupling with callouts for its tabs, lips, overlap joint, bolts, spring pins and clocking key.
@@ -23,70 +23,72 @@ import bending from '../../assets/projects/coupling/bending-3deg.png';
 
 ## The part
 
-The club's 30K rocket is being designed this year to reach 30,000 ft. Between its upper and lower airframe, just above the motor section, sits a short aluminium ring called the lower rocket coupling. It does three jobs. It joins the two airframe tubes, it carries the bending load between them in flight, and it holds two bulkheads: the airbrakes bulkhead below and the avionics bay bulkhead above. It also has to come apart, so the team can reach the avionics and the airbrakes between flights.
+The club's 30K rocket is being designed this year to reach 30000 ft. Between its upper and lower airframe sits a short aluminium ring called the lower rocket coupling. It is just above the motor section and it does three jobs. It joins the two airframe tubes. It carries the bending load between them in flight. And it holds two bulkheads: the airbrakes bulkhead below and the avionics bay bulkhead above. It also has to come apart so the team can reach the avionics and the airbrakes between flights.
 
-I joined the 30K Structures team as a first-year in September, and the coupling has been my part since then.
+I joined the 30K Structures team as a first-year in September and the coupling has been my part since then.
 
 <Figure
   src={cutaway}
-  alt="CAD cutaway of the two-part coupling. Callouts on the left: AV-bay tabs, upper lip, overlap joint, lower lip, airbrakes tabs. On the right: clocking key, inner coupling 176 g, spring pin holes, radial bolts, outer coupling 130 g."
+  alt="CAD cutaway of the two-part coupling. Callouts on the left: AV-bay tabs, upper lip, overlap joint, lower lip and airbrakes tabs. On the right: clocking key, inner coupling 176 g, spring pin holes, radial bolts and outer coupling 130 g."
   kind="cad"
   wide
-  caption="The design I presented at CDR, cut in half. The dark inner coupling slides into the upper airframe and the light outer coupling into the lower one. The two telescope together at the overlap joint and are held by 10 radial 8-32 bolts."
-  source="My diagram, from the team's Onshape model."
+  caption="The design I presented at CDR cut in half. The dark inner coupling slides into the upper airframe and the light outer coupling slides into the lower one. The two telescope together at the overlap joint and 10 radial 8-32 bolts hold them."
+  source="My diagram from the team's Onshape model."
 />
 
 ## Concepts
 
-The brief changed this year's layout. The avionics bay was flipped to hang from the upper coupling, which freed the top of the lower coupling for the airbrakes. They would hang inside it, and their flaps would come out through slits where the two halves overlap.
+The brief changed this year's layout. The avionics bay was flipped to hang from the upper coupling. That freed the top of the lower coupling for the airbrakes. They would hang inside it and their flaps would come out through slits where the two halves overlap.
 
-I started from measurements of the 2024 coupling (5.15 in outside diameter, 5.00 in tube inside diameter) and wrote a parametric model of it. A Python script then built each concept in Onshape through its API, as native, editable features (sketches, extrudes and patterns), so anyone on the team could open and change them. I made three concepts:
+I started from measurements of the 2024 coupling (5.15 in outside diameter and 5.00 in tube inside diameter) and wrote a parametric model of it. A Python script then built each concept in Onshape through its API. It made native features that anyone on the team could open and change: sketches, extrudes and patterns. I made three concepts:
 
 | Concept | Idea | Mass |
 | --- | --- | --- |
-| Baseline | The 2024 coupling rearranged so the airbrakes hang from the top. 3.8 mm walls, 1 in shoulders | ≈ 347 g |
-| Long shoulder | The lower shoulder goes 2 in into the tube, with triangular cut-outs to save the extra mass. Less hinge-like flex at the joint | ≈ 344 g |
-| Thin wall | Most walls thinned from 3.8 to 2 mm, kept thick only at the slots and screws, plus three ribs | ≈ 241 g |
+| Baseline | The 2024 coupling rearranged so the airbrakes hang from the top. 3.8 mm walls and 1 in shoulders | ≈ 347 g |
+| Long shoulder | The lower shoulder goes 2 in into the tube with triangular cut-outs to save the extra mass. Less hinge-like flex at the joint | ≈ 344 g |
+| Thin wall | Most walls thinned from 3.8 to 2 mm and kept thick only at the slots and screws. Three ribs added | ≈ 241 g |
 
 ## Analysis and PDR
 
-The team lead asked to see stress results on the two lighter concepts. I set up a linear-static finite-element model in Python with scikit-fem and a gmsh mesh, loaded with an estimated 3,000 N axial force and a 400 N·m gust bending moment. The design I presented at the Preliminary Design Review was two telescoping 6061-T6 halves, 0.55 lb and 2.79 in long, with a factor of safety of 1.9 against a 1.8 target.
+The team lead asked to see stress results on the two lighter concepts. I set up a linear-static finite-element model in Python with scikit-fem and a gmsh mesh. I loaded it with an estimated 3000 N axial force and a 400 N·m gust bending moment. The design I presented at the Preliminary Design Review was two telescoping 6061-T6 halves. It weighed 0.55 lb and was 2.79 in long with a factor of safety of 1.9 against a 1.8 target.
 
-Those loads were my early estimates, not the team's final load case, so I treat that factor of safety as a concept-stage number.
+Those loads were my early estimates and not the team's final load case. So I treat that factor of safety as a concept-stage number.
 
 ## Redesign after PDR
 
-After PDR the airbrakes moved out of the coupling. That let me close the three slits at the overlap, which had been the worst stress concentration in the part, sitting exactly where the bending load passes through. The redesigned coupling has:
+After PDR the airbrakes moved out of the coupling. That let me close the three slits at the overlap. They had been the worst stress concentration in the part and they sat exactly where the bending load passes through. The redesigned coupling has:
 
-- a full, continuous wall at the joint, and a length of 2.0 in instead of 2.79 in;
-- 10 radial 8-32 bolts joining the halves;
-- 3 tabs for the airbrakes bulkhead and 4 for the avionics bay bulkhead, all 8-32;
-- a clocking key, a raised block that lets the airbrakes bulkhead fit only one way;
-- 10 spring pins (Ø0.063 in) in each lip, which were missing from the CAD when I picked it up. They back up the epoxy that holds each lip in its airframe tube, and hold the tube in place while the epoxy cures.
+- a full continuous wall at the joint and a length of 2.0 in instead of 2.79 in
+- 10 radial 8-32 bolts joining the halves
+- 3 tabs for the airbrakes bulkhead and 4 for the avionics bay bulkhead (all 8-32)
+- a clocking key (a raised block that lets the airbrakes bulkhead fit only one way)
+- 10 spring pins (Ø0.063 in) in each lip that were missing from the CAD when I picked it up
 
-It came out about 0.1 lb heavier than the PDR design (176 g + 130 g ≈ 0.68 lb before bolts). In exchange, the joint has a continuous load-bearing wall where the slits used to be, and it is simpler to machine.
+The spring pins back up the epoxy that holds each lip in its airframe tube. They also hold the tube in place while the epoxy cures.
+
+The new design came out about 0.1 lb heavier than the PDR design (176 g + 130 g ≈ 0.68 lb before bolts). In exchange the joint has a continuous load-bearing wall where the slits used to be and it is simpler to machine.
 
 ## Checking the loads
 
-Before CDR I ran the team's MATLAB bending calculator, unchanged, to see what load the coupling actually has to carry. At a 3° angle of attack at maximum dynamic pressure (Mach 1.82), the bending moment where the coupling sits comes out at 9,392 lbf·in. Its supersonic table for the nose's centre of pressure puts the CP behind the nose, which looked wrong. With the standard ogive value instead, the peak rises to 10,506 lbf·in, and I proposed designing to that higher number. A 9 m/s gust at max q gives only about 1,500 lbf·in, so the 3° case covers it with a wide margin.
+Before CDR I ran the team's MATLAB bending calculator without changes to see what load the coupling actually has to carry. At a 3° angle of attack at maximum dynamic pressure (Mach 1.82) the bending moment where the coupling sits comes out at 9392 lbf·in. Its supersonic table for the nose's centre of pressure puts the CP behind the nose. That looked wrong. With the standard ogive value instead the peak rises to 10506 lbf·in and I proposed designing to that higher number. A 9 m/s gust at max q gives only about 1500 lbf·in. So the 3° case covers it with a wide margin.
 
 <Figure
   src={bending}
-  alt="MATLAB plot of shear force and bending moment along the rocket at 3 degrees angle of attack and Mach 1.82, with the bending moment peaking near 2.4 m."
+  alt="MATLAB plot of shear force and bending moment along the rocket at 3 degrees angle of attack and Mach 1.82. The bending moment peaks near 2.4 m."
   kind="plot"
-  caption="Shear force (dashed) and bending moment (solid) along the rocket at 3° and Mach 1.82, from the team's bending calculator, which I ran without changes. The vertical axis is in newtons (shear) and newton-metres (moment). The coupling sits at x = 2.51 m, close to the peak, where the moment is about 1,061 N·m (9,392 lbf·in)."
+  caption="Shear force (dashed) and bending moment (solid) along the rocket at 3° and Mach 1.82. This comes from the team's bending calculator. I ran it without changes. The vertical axis is in newtons for shear and newton-metres for moment. The coupling sits at x = 2.51 m close to the peak. The moment there is about 1061 N·m (9392 lbf·in)."
   maxWidth={620}
 />
 
-Running the same code with its built-in inputs (12° at Mach 1.70, sea-level air) gives about 14,800 N·m. The shared calculation sheet listed that value in lbf·in, an error of almost a factor of nine. Going through the sheet, I found a few more things to raise with the team: wall thicknesses that didn't match the CAD, some unit mix-ups, and a cosine taken of degrees instead of radians. I wrote them up as questions for the team lead rather than editing the shared files.
+Running the same code with its built-in inputs (12° at Mach 1.70 in sea-level air) gives about 14800 N·m. The shared calculation sheet listed that value in lbf·in. That is an error of almost a factor of nine. Going through the sheet I found a few more things to raise with the team: wall thicknesses that didn't match the CAD, some unit mix-ups and a cosine taken of degrees instead of radians. I wrote them up as questions for the team lead instead of editing the shared files.
 
 ## CDR
 
-I presented the coupling at the Critical Design Review on 3 December 2026. For that I made the diagram above, wrote and rehearsed a talk of about two and a half minutes, and wrote a nine-page study guide with every number, feature and design reason I expected to be asked about.
+I presented the coupling at the Critical Design Review on 3 December 2026. For that I made the diagram above and wrote and rehearsed a talk of about two and a half minutes. I also wrote a nine-page study guide with every number, feature and design reason I expected to be asked about.
 
 ## Still open
 
 - Choosing between the 3° and 12° design cases with the team.
-- Resolving the calculation-sheet questions, and adding the motor's mass to the OpenRocket model the load code reads.
-- FEA and hand calculations on the final CAD. Those are owned by other team members. My part is the design, so I don't claim margins for the final version here.
-- Drawings, CAM and machining, planned for next term.
+- Resolving the calculation-sheet questions and adding the motor's mass to the OpenRocket model the load code reads.
+- FEA and hand calculations on the final CAD. Other team members own those. My part is the design so I don't claim margins for the final version here.
+- Drawings, CAM and machining are planned for next term.

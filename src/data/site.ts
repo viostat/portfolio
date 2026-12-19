@@ -15,7 +15,7 @@ export const site = {
     'Aidan Erguner is a mechanical engineering student at Worcester Polytechnic Institute. Projects, research and engineering write-ups.',
   locale: 'en',
   email: 'aidan.erguner@gmail.com' as string | null,
-  github: 'https://github.com/viostat' as string | null,
+  github: null as string | null,
   /** e.g. 'https://www.linkedin.com/in/your-handle' */
   linkedin: 'https://www.linkedin.com/in/aidan-can-erg%C3%BCner-42a545339/' as string | null,
   /** ORCID iD, shown as a full https URL as ORCID's guidelines require. */
@@ -24,7 +24,7 @@ export const site = {
   resume: null as string | null,
   /** Put a photo in src/assets/ and import it in about.astro; this flag only reserves the space. */
   showPhoto: false,
-  places: 'Worcester, MA · Istanbul',
+  places: 'Worcester · Istanbul',
 };
 
 export type NavItem = { href: string; label: string; collection?: 'notes' };

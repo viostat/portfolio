@@ -1,14 +1,14 @@
 ---
 title: Young's modulus from a cantilever
-summary: Measuring the stiffness of a steel ruler by hanging masses from its end, photographing the deflection and fitting the Euler–Bernoulli beam model.
-description: I clamped a steel ruler to a bench, hung 50 to 350 g from its free end and read the deflection from photographs. A linear fit and the Euler–Bernoulli cantilever formula gave E = 206 ± 23 GPa. The uncertainty is mostly from the ruler's thickness, and the result needs care because the deflections were far beyond the small-deflection range.
+summary: Measuring the stiffness of a steel ruler by hanging masses from its end, photographing the deflection and fitting the Euler-Bernoulli beam model.
+description: I clamped a steel ruler to a bench, hung 50 to 350 g from its free end and read the deflection from photographs. A linear fit and the Euler-Bernoulli cantilever formula gave E = 206 ± 23 GPa. Most of the uncertainty comes from the ruler's thickness. The result needs care because the deflections were far beyond the small-deflection range.
 date: 2026-03-12
 period: Early 2026
 team: Individual
-contribution: Experiment design, measurements, analysis
+contribution: Experiment design, measurements and analysis
 tools: [Python, Matplotlib, GIMP]
 status: Completed
-result: E = 206 ± 23 GPa, R² = 0.998
+result: E = 206 ± 23 GPa with R² = 0.998
 tags: [Experiment, Solid mechanics, Regression, Uncertainty]
 thumbnail: ../../assets/projects/youngs-modulus/cover-drawing.png
 thumbnailAlt: Line drawing of a ruler clamped to a bench with a mass hung at its free end and the deflection s marked.
@@ -23,17 +23,17 @@ import residuals from '../../assets/projects/youngs-modulus/residuals.png';
 
 ## Why a ruler
 
-My interest in structures started with the bridge-building game Poly Bridge. Its stress view colours each beam from green to red, and it taught me how much more a cantilever sags than a beam supported at both ends. What it couldn't tell me was *how much* a beam deflects under a given load, or which property of the material sets that. That property is Young's modulus, and a steel ruler clamped to a bench is about the simplest beam there is to measure it with.
+My interest in structures started with the bridge-building game Poly Bridge. Its stress view colours each beam from green to red. It taught me how much more a cantilever sags than a beam supported at both ends. What it couldn't tell me was *how much* a beam deflects under a given load or which property of the material sets that. That property is Young's modulus. A steel ruler clamped to a bench is about the simplest beam there is to measure it with.
 
 ## Model
 
-For a cantilever of length $L$ with a point load $F = mg$ at its free end, Euler–Bernoulli beam theory gives the tip deflection
+Take a cantilever of length $L$ with a point load $F = mg$ at its free end. Euler-Bernoulli beam theory gives the tip deflection
 
 $$
-\delta = \frac{F L^3}{3 E I}, \qquad I = \frac{b t^3}{12},
+\delta = \frac{F L^3}{3 E I}, \qquad I = \frac{b t^3}{12}
 $$
 
-for a rectangular section of breadth $b$ and thickness $t$. So $\delta$ should be proportional to $m$, with gradient $k = 4 g L^3 / (E b t^3)$. Rearranging gives
+for a rectangular section of breadth $b$ and thickness $t$. So $\delta$ should be proportional to $m$ with gradient $k = 4 g L^3 / (E b t^3)$. Rearranging gives
 
 $$
 E = \frac{4 g L^3}{k\, b\, t^3}.
@@ -43,45 +43,45 @@ $$
 
 <Figure
   src={setup}
-  alt="Diagram: a steel ruler clamped to a table edge with a G-clamp, a mass hanger at its free end and a vertical reference ruler beside it."
+  alt="Diagram of a steel ruler clamped to a table edge with a G-clamp. A mass hanger is at its free end and a vertical reference ruler stands beside it."
   kind="diagram"
-  caption="The setup. The ruler overhangs the table by L = 270 mm, and the deflection is read against a vertical reference ruler."
+  caption="The setup. The ruler overhangs the table by L = 270 mm and the deflection is read against a vertical reference ruler."
   maxWidth={560}
 />
 
-I clamped the ruler ($L = 270 \pm 1$ mm, $b = 25.66 \pm 0.02$ mm, $t = 0.70 \pm 0.02$ mm) to the edge of a lab bench with a G-clamp. I hung 50 g to 350 g from its end in 50 g steps, three trials each. A camera on a tripod photographed the reference ruler at each load, to avoid parallax, and I read the deflections from the photos. The ruler went back to its starting position every time a mass came off, so the bending stayed elastic.
+The ruler measured $L = 270 \pm 1$ mm by $b = 25.66 \pm 0.02$ mm by $t = 0.70 \pm 0.02$ mm. I clamped it to the edge of a lab bench with a G-clamp. I hung 50 g to 350 g from its end in 50 g steps with three trials each. A camera on a tripod photographed the reference ruler at each load to avoid parallax. I read the deflections from the photos. The ruler went back to its starting position every time a mass came off. So the bending stayed elastic.
 
 ## Results
 
-The mean deflection grew in a straight line with the mass: $\delta = 42.57\,m + 0.90$ (δ in cm, m in kg), with $R^2 = 0.998$ and no pattern in the residuals.
+The mean deflection grew in a straight line with the mass: $\delta = 42.57\,m + 0.90$ (δ in cm and m in kg). The fit has $R^2 = 0.998$ and no pattern in the residuals.
 
 <Figure
   src={fit}
-  alt="Seven data points with error bars on a straight line from about 3 cm at 0.05 kg to 16 cm at 0.35 kg, with best-fit, maximum and minimum gradient lines."
+  alt="Seven data points with error bars on a straight line from about 3 cm at 0.05 kg to 16 cm at 0.35 kg. Best-fit, maximum and minimum gradient lines are drawn through them."
   kind="plot"
-  caption="Mean tip deflection against applied mass, with the best-fit line and the maximum and minimum gradient lines."
+  caption="Mean tip deflection against applied mass with the best-fit line and the maximum and minimum gradient lines."
   maxWidth={600}
 />
 
 <Figure
   src={residuals}
-  alt="Residuals between about -0.3 and +0.25 cm, scattered either side of zero."
+  alt="Residuals between about -0.3 and +0.25 cm scattered either side of zero."
   kind="plot"
   caption="Residuals of the linear fit."
   maxWidth={600}
 />
 
-The gradient, $k = 0.4257$ m/kg, together with $L$, $b$ and $t$ gives
+The gradient $k = 0.4257$ m/kg together with $L$, $b$ and $t$ gives
 
 $$
 E = \frac{4 g L^3}{k\, b\, t^3} \approx 206\ \mathrm{GPa}.
 $$
 
-Adding the fractional uncertainties gives ±11.3%, so $E = 206 \pm 23$ GPa. Of that, 8.6% comes from the thickness alone, because it enters cubed and the ruler is only 0.70 mm thick. The fit's 0.90 cm intercept is mostly explained by the ruler sagging under its own weight. For a uniform cantilever that sag is $wL^4 / 8EI$, which comes to about 0.6 cm.
+Adding the fractional uncertainties gives ±11.3%. So $E = 206 \pm 23$ GPa. The thickness alone contributes 8.6% of that because it enters cubed and the ruler is only 0.70 mm thick. The ruler sagging under its own weight explains most of the fit's 0.90 cm intercept. For a uniform cantilever that sag is $wL^4 / 8EI$ and it comes to about 0.6 cm.
 
 ## What to be careful about
 
-- **The deflections were large.** Euler–Bernoulli theory assumes $\delta \ll L$. At 350 g the deflection was 15.9 cm, so $\delta / L = 0.59$. With deflections that large, the theory says the curve should start to bend over: a steel ruler this stiff should have deflected about 12 cm at 350 g, not the 15 cm a straight line predicts. The measurements stayed on a straight line anyway. Something in the setup, such as the clamp letting the ruler rotate slightly or the effective length being longer than 270 mm, probably added flexibility. So the closeness to the handbook value for steel (about 200 GPa) shouldn't be over-read.
-- **Thickness from one measurement.** The thickness was measured with a vernier caliper, at one point. A micrometer, used at several points along the ruler, would cut the biggest uncertainty sharply.
+- **The deflections were large.** Euler-Bernoulli theory assumes $\delta \ll L$. At 350 g the deflection was 15.9 cm so $\delta / L = 0.59$. With deflections that large the theory says the curve should start to bend over. A steel ruler this stiff should have deflected about 12 cm at 350 g and not the 15 cm a straight line predicts. The measurements stayed on a straight line anyway. Something in the setup probably added flexibility. The clamp may have let the ruler rotate slightly or the effective length may have been longer than 270 mm. So the closeness to the handbook value for steel (about 200 GPa) shouldn't be over-read.
+- **Thickness from one measurement.** I measured the thickness with a vernier caliper at one point. A micrometer used at several points along the ruler would cut the biggest uncertainty sharply.
 - **Reading photos by eye.** The ruler's edge is not perfectly sharp in an image. A laser or LVDT displacement sensor would remove that judgement.
-- **Few points.** Seven masses and three trials each. More masses, kept in the small-deflection range, and five or more trials would make any curvature visible.
+- **Few points.** There were seven masses and three trials each. More masses kept in the small-deflection range and five or more trials would make any curvature visible.

@@ -1,11 +1,11 @@
 ---
 title: BusRoute
-summary: A desktop app for my high school's transport coordinator that turns the day's list of after-school riders into ordered drop-off routes, ETAs and one-page driver sheets.
-description: My school's transport coordinator planned after-school bus routes by hand every day, using pins on Google Maps. I built him a Java desktop app that groups the day's riders by region, gets real driving times from Google's Distance Matrix API, orders each route with nearest neighbour and 2-opt, and prints a driver sheet in under a minute.
+summary: A desktop app for my high school's transport coordinator. It turns the day's list of after-school riders into ordered drop-off routes, ETAs and one-page driver sheets.
+description: My school's transport coordinator planned after-school bus routes by hand every day with pins on Google Maps. I built him a Java desktop app that groups the day's riders by region and gets real driving times from Google's Distance Matrix API. It orders each route with nearest neighbour and 2-opt and prints a driver sheet in under a minute.
 date: 2026-03-14
-period: Jan 2025 – Mar 2026
-duration: About fourteen months, from first interview to final evaluation
-team: Individual, built for a real client
+period: Jan 2025 to Mar 2026
+duration: About fourteen months from first interview to final evaluation
+team: Individual work built for a real client
 contribution: Interviews, requirements, design, database, routing code, interface and testing
 tools: [Java 17, Swing, MySQL, Google Distance Matrix API, OpenPDF]
 status: Completed
@@ -15,6 +15,7 @@ thumbnail: ../../assets/projects/busroute/bus-list.png
 thumbnailAlt: Screenshot of BusRoute's bus list window with test data and the bus details dialog open.
 thumbnailKind: screenshot
 featured: true
+draft: true
 order: 3
 ---
 
@@ -25,25 +26,25 @@ import matrix from '../../assets/projects/busroute/distance-matrix.png';
 
 ## The client and the problem
 
-My client was the transport coordinator at my high school in Istanbul. Part of his job is getting students home after clubs and practices. The after-school buses leave the school after 3:30, and who rides them changes every day, because it depends on which activities are running and on daily confirmations from each student.
+My client was the transport coordinator at my high school in Istanbul. Part of his job is getting students home after clubs and practices. The after-school buses leave the school after 3:30. Who rides them changes every day because it depends on which activities are running and on daily confirmations from each student.
 
-When I first interviewed him in January 2025, he described a typical day as 25 to 60 students, 12 to 30 drop-off points and 5 after-school buses. He planned each day by hand. He put pins on Google Maps, put the stops in an order that looked reasonable, and sent drivers an ordered list with rough times, sometimes with a screenshot of the map. That took him 30 to 60 minutes a day, longer around special events, and he had no way of knowing whether the order he picked was a good one.
+I first interviewed him in January 2025. He described a typical day as 25 to 60 students, 12 to 30 drop-off points and 5 after-school buses. He planned each day by hand. He put pins on Google Maps and put the stops in an order that looked reasonable. Then he sent drivers an ordered list with rough times and sometimes a screenshot of the map. That took him 30 to 60 minutes a day and longer around special events. He had no way of knowing whether the order he picked was a good one.
 
-Google Maps finds the fastest way between two points. It doesn't decide the *order* in which to visit twenty of them. That ordering is a version of the travelling-salesman problem, so it was something a small program could actually help with.
+Google Maps finds the fastest way between two points. It doesn't decide the *order* in which to visit twenty of them. That ordering is a version of the travelling-salesman problem. So it was something a small program could actually help with.
 
 ## What it had to do
 
-Together we agreed on nine success criteria. The ones that shaped the design:
+Together we agreed on nine success criteria. These are the ones that shaped the design:
 
-- Add, view and remove buses and students, with input checks (for example, a bus's capacity must be a positive integer).
+- Add, view and remove buses and students with input checks. For example a bus's capacity must be a positive integer.
 - Handle 5 to 30 stops a day.
-- Group students by region, so that each bus serves a defined area.
-- Use real road travel times from a distance provider, not straight-line distances.
+- Group students by region so that each bus serves a defined area.
+- Use real road travel times from a distance provider instead of straight-line distances.
 - Recalculate every route within 60 seconds after a last-minute change.
-- Print one-page driver sheets with the ordered stops and an ETA for each stop, region by region.
-- Keep everything in a MySQL database, so nothing is lost when the app restarts.
+- Print one-page driver sheets region by region with the ordered stops and an ETA for each stop.
+- Keep everything in a MySQL database so nothing is lost when the app restarts.
 
-He also asked that students' names and addresses never be shared outside the school. That's why the screenshots on this page use test data, and why the route tables aren't shown.
+He also asked that students' names and addresses never be shared outside the school. That's why the screenshots on this page use test data and why the route tables aren't shown.
 
 ## How it works
 
@@ -51,40 +52,40 @@ He also asked that students' names and addresses never be shared outside the sch
   src={dashboard}
   alt="BusRoute dashboard window with four buttons: Bus List, Student List, Set Routes and Settings."
   kind="screenshot"
-  caption="The dashboard. Bus List and Student List manage records, Settings holds the school's address and the coordinator's regions, and Set Routes builds the day's routes."
+  caption="The dashboard. Bus List and Student List manage records. Settings holds the school's address and the coordinator's regions. Set Routes builds the day's routes."
   maxWidth={460}
 />
 
-The coordinator defines regions himself in Settings. Each region is a part of the city that he thinks of as one area, and every student and every bus belongs to one. When he presses **Create Routes**, the app:
+The coordinator defines regions himself in Settings. Each region is a part of the city that he thinks of as one area. Every student and every bus belongs to one. When he presses **Create Routes** the app does six things:
 
-1. Reads the school's address and loads every student with an address, grouped by region.
-2. For each region, sends **one** Distance Matrix request with the school at index 0 and that region's students after it. The response is a matrix of driving times in minutes. A pair the API can't route becomes $+\infty$.
-3. Builds a first route from the school with the **nearest-neighbour** rule: always drive to the closest student not yet dropped off.
-4. Improves that route with **2-opt** until no move helps.
-5. Adds up the driving times along the route to give each stop a cumulative ETA, and writes Region, Student, Parent phone, Stop number and ETA into a table.
-6. On **Print Routes**, exports the table as a landscape A4 PDF for the drivers.
+1. It reads the school's address and loads every student with an address grouped by region.
+2. For each region it sends **one** Distance Matrix request with the school at index 0 and that region's students after it. The response is a matrix of driving times in minutes. A pair the API can't route becomes $+\infty$.
+3. It builds a first route from the school with the **nearest-neighbour** rule. The bus always drives to the closest student not yet dropped off.
+4. It improves that route with **2-opt** until no move helps.
+5. It adds up the driving times along the route to give each stop a cumulative ETA. It writes Region, Student, Parent phone, Stop number and ETA into a table.
+6. On **Print Routes** it exports the table as a landscape A4 PDF for the drivers.
 
-The routing runs on a background `SwingWorker` thread, so the window doesn't freeze while it waits for Google.
+The routing runs on a background `SwingWorker` thread so the window doesn't freeze while it waits for Google.
 
 <Figure
   src={matrix}
-  alt="Console output showing two driving-time matrices, one for a six-address region and one for a three-address region."
+  alt="Console output showing two driving-time matrices. One is for a six-address region and one for a three-address region."
   kind="screenshot"
-  caption="Debug output from a test run with two regions. Row i, column j is the driving time in minutes from address i to address j, and index 0 is the school. The matrix isn't symmetric: from [2] to [3] is 5.0 min, but from [3] to [2] is 4.0."
+  caption="Debug output from a test run with two regions. Row i and column j give the driving time in minutes from address i to address j. Index 0 is the school. The matrix isn't symmetric. From [2] to [3] is 5.0 min but from [3] to [2] is 4.0."
   maxWidth={520}
 />
 
 ## The model
 
-For one region, number the school $0$ and the students $1, \dots, n$, and let $t_{ij}$ be the driving time from $i$ to $j$. A route is an order $\pi$ in which the students are dropped off. It starts at the school and doesn't return, so its total time is
+For one region number the school $0$ and the students $1, \dots, n$. Let $t_{ij}$ be the driving time from $i$ to $j$. A route is an order $\pi$ in which the students are dropped off. It starts at the school and doesn't return. So its total time is
 
 $$
-T(\pi) = \sum_{k=1}^{n} t_{\pi_{k-1}\pi_k}, \qquad \pi_0 = 0,
+T(\pi) = \sum_{k=1}^{n} t_{\pi_{k-1}\pi_k}, \qquad \pi_0 = 0.
 $$
 
-and the ETA printed for the $k$-th stop is the partial sum $\sum_{j=1}^{k} t_{\pi_{j-1}\pi_j}$.
+The ETA printed for the $k$-th stop is the partial sum $\sum_{j=1}^{k} t_{\pi_{j-1}\pi_j}$.
 
-Finding the best $\pi$ exactly is NP-hard, and the number of possible orders grows factorially with $n$, so BusRoute uses heuristics. Nearest neighbour is fast but short-sighted. Near the end of a route it is often left with one long jump back across the area. 2-opt picks a stretch of the route, reverses it, and keeps the reversal if the two legs at its ends get shorter. This is the loop from the app, trimmed slightly:
+Finding the best $\pi$ exactly is NP-hard. The number of possible orders grows factorially with $n$ so BusRoute uses heuristics. Nearest neighbour is fast but short-sighted. Near the end of a route it is often left with one long jump back across the area. 2-opt picks a stretch of the route and reverses it. It keeps the reversal if the two legs at its ends get shorter. This is the loop from the app trimmed slightly:
 
 ```java
 boolean improved = true;
@@ -106,11 +107,11 @@ while (improved) {
 
 ## Implementation
 
-It's a Java 17 Swing application backed by MySQL. There are four tables: `regions`, `buses`, `students` and a single-row `school_site`. Buses and students each reference a region. Every query is a parameterised `PreparedStatement` inside try-with-resources, and invalid input is rejected with a message rather than an exception. For example, a bus whose licence plate already exists is turned away by a unique key. Travel times come from Google's Java client for the Distance Matrix API, and the driver sheets are generated with OpenPDF.
+It's a Java 17 Swing application backed by MySQL. There are four tables: `regions`, `buses`, `students` and a single-row `school_site`. Buses and students each reference a region. Every query is a parameterised `PreparedStatement` inside try-with-resources. Invalid input is rejected with a message instead of an exception. For example a unique key turns away a bus whose licence plate already exists. Travel times come from Google's Java client for the Distance Matrix API. OpenPDF generates the driver sheets.
 
 <Figure
   src={database}
-  alt="Entity-relationship diagram: regions has buses and has students; school_site stands alone."
+  alt="Entity-relationship diagram. The regions table has buses and has students. The school_site table stands alone."
   kind="diagram"
   caption="The database. A region has many buses and many students. The school's own address lives in a separate one-row table and becomes node 0 of every route."
   maxWidth={600}
@@ -126,23 +127,23 @@ It's a Java 17 Swing application backed by MySQL. There are four tables: `region
 
 ## How it went
 
-In the final evaluation in March 2026, the coordinator went through the nine criteria with me and confirmed each one. Recalculating after a change took under a minute. In his words, "It takes less than 60 seconds. The calculation works well but is a little pricey", meaning the cost of the API calls. The printed sheets put every stop and time on one page, and nothing was lost after a restart.
+In the final evaluation in March 2026 the coordinator went through the nine criteria with me and confirmed each one. Recalculating after a change took under a minute. In his words: "It takes less than 60 seconds. The calculation works well but is a little pricey." He meant the cost of the API calls. The printed sheets put every stop and time on one page and nothing was lost after a restart.
 
-He also asked for things it doesn't do yet. He wanted the routes on a map as well as in a list, and a "what-if" mode to try moving a student before changing the real data. He also wanted an automatic daily report of changes, which would replace the emails he sends now. He thought the grouping could be better too, with finer sections inside a region.
+He also asked for things it doesn't do yet. He wanted the routes on a map as well as in a list. He wanted a "what-if" mode to try moving a student before changing the real data. He also wanted an automatic daily report of changes to replace the emails he sends now. He thought the grouping could be better too with finer sections inside a region.
 
-I haven't measured how the routes compare with the ones he planned by hand, so I make no claim about time saved on the road. What I can say is what he told me: planning that used to take 30 to 60 minutes now takes under a minute of computing.
+I haven't measured how the routes compare with the ones he planned by hand. So I make no claim about time saved on the road. What I can say is what he told me: planning that used to take 30 to 60 minutes now takes under a minute of computing.
 
 ## Limitations
 
-Some of these I recorded at the time. Others I only noticed when I re-read the code for this page.
+I recorded some of these at the time. I only noticed others when I re-read the code for this page.
 
 - **Editing.** You can't edit a bus or student in place. You delete the record and add it again.
-- **One route per region, and capacity isn't used.** Capacity is stored and validated, but the routing step builds one route per region and doesn't read it. So a large region isn't split across two buses.
-- **2-opt only compares the two end legs.** That is exact when times are symmetric. Here they aren't (see the matrix above), and reversing a stretch also reverses every leg inside it. So a move can look like an improvement and still make the route longer. Comparing the full route time before and after each move would fix this.
-- **The last stop never moves.** The loop never reverses a stretch that includes the final stop, so whichever student nearest neighbour drops off last stays last.
-- **No traffic.** Requests don't send a departure time, so the times are typical driving times, not times for 3:30 on a weekday.
-- **Unreachable addresses.** If an address can't be routed from where the bus is, nearest neighbour stops early. Those students don't appear on the sheet, and nothing warns the coordinator about it.
+- **One route per region and capacity isn't used.** Capacity is stored and validated but the routing step builds one route per region and doesn't read it. So a large region isn't split across two buses.
+- **2-opt only compares the two end legs.** That is exact when times are symmetric. Here they aren't (see the matrix above). Reversing a stretch also reverses every leg inside it. So a move can look like an improvement and still make the route longer. Comparing the full route time before and after each move would fix this.
+- **The last stop never moves.** The loop never reverses a stretch that includes the final stop. So whichever student nearest neighbour drops off last stays last.
+- **No traffic.** Requests don't send a departure time. So the times are typical driving times and not times for 3:30 on a weekday.
+- **Unreachable addresses.** If an address can't be routed from where the bus is then nearest neighbour stops early. Those students don't appear on the sheet and nothing warns the coordinator about it.
 
 ## What I would do next
 
-My own next steps would be to replace the construction step with Clarke–Wright savings (which also splits a region across buses by capacity) and follow it with 2-opt and 3-opt on full route costs. I'd also ask for traffic-aware times at the real departure time. After that come the client's three requests: the map view, the what-if mode and the daily report.
+My own next step would be to replace the construction step with Clarke-Wright savings. That method also splits a region across buses by capacity. I would follow it with 2-opt and 3-opt on full route costs. I'd also ask for traffic-aware times at the real departure time. After that come the client's three requests: the map view, the what-if mode and the daily report.
