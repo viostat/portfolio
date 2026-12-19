@@ -70,7 +70,7 @@ const research = defineCollection({
       abstract: z.string(),
       date: z.coerce.date(),
       period: z.coerce.string(),
-      authors: z.array(z.string()).default(['A. Erguner']),
+      authors: z.array(z.string()).default(['Aidan Can Ergüner']),
       area: z.string(),
       status: researchStatus,
       tags: z.array(z.string()).default([]),

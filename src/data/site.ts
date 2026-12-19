@@ -5,6 +5,10 @@
 export const site = {
   name: 'Aidan Erguner',
   fullName: 'Aidan Can Erguner',
+  /** The name as written in Turkish; used in structured data and on the About page. */
+  nativeName: 'Aidan Can Ergüner',
+  givenName: 'Aidan Can',
+  familyName: 'Ergüner',
   url: 'https://aidanerguner.com',
   title: 'Aidan Erguner',
   description:
@@ -13,7 +17,9 @@ export const site = {
   email: 'aidan.erguner@gmail.com' as string | null,
   github: 'https://github.com/viostat' as string | null,
   /** e.g. 'https://www.linkedin.com/in/your-handle' */
-  linkedin: null as string | null,
+  linkedin: 'https://www.linkedin.com/in/aidan-can-erg%C3%BCner-42a545339/' as string | null,
+  /** ORCID iD, shown as a full https URL as ORCID's guidelines require. */
+  orcid: 'https://orcid.org/0009-0000-8603-8904' as string | null,
   /** Put the PDF in /public and set e.g. '/aidan-erguner-resume.pdf' */
   resume: null as string | null,
   /** Put a photo in src/assets/ and import it in about.astro; this flag only reserves the space. */
@@ -25,6 +31,7 @@ export type NavItem = { href: string; label: string; collection?: 'notes' };
 
 /** Items with a `collection` only appear once that collection has published entries. */
 export const nav: NavItem[] = [
+  { href: '/', label: 'Home' },
   { href: '/work/', label: 'Work' },
   { href: '/projects/', label: 'Projects' },
   { href: '/research/', label: 'Research' },

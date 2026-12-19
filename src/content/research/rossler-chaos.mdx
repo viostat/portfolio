@@ -1,0 +1,92 @@
+---
+title: Chaos in the Rössler system
+summary: Solving the Rössler equations with my own RK4 code and measuring how fast nearby trajectories separate. The maximal Lyapunov exponent comes out at 0.0707, within 1% of the literature value.
+abstract: I solved the Rössler system (a = b = 0.2, c = 5.7) with a fourth-order Runge–Kutta solver I wrote in Python, and measured chaos through the rate at which two nearby trajectories separate. A simple separation fit gives 0.060. A renormalisation method (Benettin et al.) gives a maximal Lyapunov exponent of 0.0707, against 0.0714 in the literature. I also perturbed the parameters a, b and c. On a second look, those runs don't support the ranking of sensitivities I originally drew from them.
+date: 2026-02-08
+period: Early 2026
+authors: [Aidan Can Ergüner]
+area: Dynamical systems, numerical methods
+status: Independent investigation
+tools: [Python, NumPy, Matplotlib]
+tags: [Chaos, ODEs, Numerical methods, Lyapunov exponents, Python]
+thumbnail: ../../assets/research/rossler/attractor.png
+thumbnailAlt: The Rössler attractor in 3D phase space and projected onto the xz plane.
+thumbnailKind: plot
+featured: false
+order: 4
+---
+
+import attractor from '../../assets/research/rossler/attractor.png';
+import separation from '../../assets/research/rossler/separation.png';
+import separationC from '../../assets/research/rossler/separation-c.png';
+
+## The question
+
+Weather is governed by deterministic physics, yet it can't be forecast more than a couple of weeks ahead. Chaos theory explains how both can be true. A deterministic system can be so sensitive to its starting point that any finite measurement error grows until the forecast is useless. I wanted to see that happen in the simplest system I could find, and to measure it.
+
+Otto Rössler designed his system in 1976 as a minimal model of continuous-time chaos. It has a single nonlinear term:
+
+$$
+\begin{aligned}
+\dot x &= -y - z, \\
+\dot y &= x + a y, \\
+\dot z &= b + z (x - c).
+\end{aligned}
+$$
+
+It has no closed-form solution, so everything below is numerical. I used Rössler's original parameters, $a = b = 0.2$ and $c = 5.7$.
+
+## Solver
+
+I wrote a fourth-order Runge–Kutta integrator in Python, with step $h = 0.001$ from $t = 0$ to $200$, starting at $(1, 1, 0)$. The solution settles onto the familiar attractor: a flat spiral that is periodically lifted and folded back by the $z(x - c)$ term.
+
+<Figure
+  src={attractor}
+  alt="Left: a 3D plot of the attractor, a flat spiral in the xy plane with loops rising in z. Right: the same trajectory projected onto the xz plane."
+  kind="plot"
+  wide
+  caption="The solution for a = b = 0.2, c = 5.7, starting at (1, 1, 0) with h = 0.001. Left: 3D phase space. Right: projection onto the xz plane, where the loops that get lifted and folded back are clearest."
+/>
+
+## Measuring chaos
+
+If two trajectories start a tiny distance $|\delta Z_0|$ apart, in a chaotic system their separation grows roughly like $|\delta Z(t)| \approx |\delta Z_0|\, e^{\lambda t}$. The rate $\lambda$ is the maximal Lyapunov exponent, and $\lambda > 0$ means chaos. I ran two trajectories $10^{-7}$ apart and fitted a straight line to $\ln|\delta Z(t)|$ against time. The slope gave $\lambda \approx 0.060$.
+
+<Figure
+  src={separation}
+  alt="The log of the separation between two trajectories rising unevenly with time, with a fitted straight line of slope 0.060."
+  kind="plot"
+  caption="Log separation between two trajectories that start 10⁻⁷ apart, with a straight-line fit (slope 0.060). The oscillations follow the attractor's orbits."
+/>
+
+That simple fit underestimates $\lambda$. The separation can't grow beyond the size of the attractor, and the fit depends on which stretch of time you use. The standard fix, from Benettin and co-workers, is to renormalise: let the separation grow briefly, record the growth, shrink it back to its original size along the same direction, and repeat. That gave
+
+$$
+\lambda_{\max} = 0.0707,
+$$
+
+against the literature value of 0.0714, a difference of about 1%. That agreement is the main evidence that both the RK4 solver and the exponent calculation are working.
+
+## Perturbing the parameters
+
+I also started two trajectories from the same point but with $a$, $b$ or $c$ changed by $10^{-7}$, and fitted lines the same way. The slopes were 0.133 for $a$, 0.167 for $b$ and 0.232 for $c$. From that I concluded at the time that the system is most sensitive to $c$, then $b$, then $a$, and more sensitive to its parameters than to its starting point.
+
+<Figure
+  src={separationC}
+  alt="Log separation for a 10⁻⁷ change in c. A fitted line of slope 0.232 matches the first 20 time units, then runs well above the data."
+  kind="plot"
+  caption="Log separation for a 10⁻⁷ change in c, with the fitted line of slope 0.232. After about t = 25, the line runs well above the data."
+/>
+
+Looking at these figures again, I don't think that conclusion holds:
+
+- **The fits follow the start, not the trend.** In all three parameter runs, the fitted line matches the first 20 or so time units and then runs well above the data. Over the later stretch, the separation grows at roughly the same rate as in the starting-point run. The high slopes come from a fast transient at the beginning, not from a different long-run rate.
+- **These aren't Lyapunov exponents.** A Lyapunov exponent measures how fast neighbouring states separate *within one system*. Changing a parameter gives two slightly different systems, and the separation between them starts from zero rather than from a small offset. That's also why the code's logarithm misbehaved at $t = 0$: it was trying to take $\ln 0$. Once the two trajectories have separated, the growth should again be governed by the same $\lambda_{\max}$, which is what the later parts of the plots suggest.
+
+The parameter runs do show that a change of one part in ten million is enough to make the trajectories diverge. They don't rank the parameters.
+
+## Limitations and next steps
+
+- **Fixed step size.** Reducing the step from $h = 0.001$ to $0.0001$ changed the state at $t = 200$ noticeably, as expected for a chaotic system. An adaptive integrator with error control would make that dependence explicit.
+- **Fit windows chosen by eye.** All the simple fits depend on where the line starts and stops. The renormalisation method avoids that, and should have been used for the parameter runs too.
+- **One exponent, not three.** The Rössler system has three Lyapunov exponents. Computing the full spectrum, with repeated re-orthogonalisation, would be the natural extension.

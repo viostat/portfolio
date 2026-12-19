@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import NotebookCard from '../components/NotebookCard.astro';
 import { site } from '../data/site';
+import OrcidIcon from '../components/OrcidIcon.astro';
+import { profilePage } from '../lib/jsonld';
 import { published } from '../lib/content';
 import { projectRowProps, researchRowProps } from '../lib/listing';
 
@@ -19,18 +21,24 @@ const captions: Record<string, string> = {
   '/projects/variable-mass-atwood/': 'does the sand know it’s accelerating?',
   '/projects/airsoft-trajectory/': '0.9 mm over 30 m',
   '/projects/youngs-modulus-cantilever/': 'thickness, cubed',
+  '/research/rossler-chaos/': 'one nonlinear term is enough',
 };
 const tilts = [-3.5, 2.2, -1.2, 3.4];
 
 const contacts = [
   site.email && { label: 'Email', value: site.email, href: `mailto:${site.email}` },
   site.github && { label: 'GitHub', value: site.github.replace('https://', ''), href: site.github },
-  site.linkedin && { label: 'LinkedIn', value: site.linkedin.replace('https://www.', ''), href: site.linkedin },
+  site.linkedin && {
+    label: 'LinkedIn',
+    value: decodeURI(site.linkedin).replace('https://www.', '').replace(/\/$/, ''),
+    href: site.linkedin,
+  },
   site.resume && { label: 'Résumé', value: 'PDF', href: site.resume },
 ].filter(Boolean) as { label: string; value: string; href: string }[];
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<Base title="About" description="About Aidan Erguner: a mechanical engineering student at WPI from Istanbul who likes mechanisms, models and numerical methods.">
+<Base title="About" jsonLd={[profilePage(pageUrl)]} description="About Aidan Erguner: a mechanical engineering student at WPI from Istanbul who likes mechanisms, models and numerical methods.">
   <div class="wrap">
     <header class="page-head">
       <h1 class="page-title">About</h1>
@@ -39,7 +47,7 @@ const contacts = [
     <div class="about">
       <div class="bio">
         <p class="lede">
-          I’m Aidan Can Erguner. I grew up in Istanbul, and I’m now a first-year mechanical engineering student at Worcester
+          I’m Aidan Can Ergüner. I grew up in Istanbul, and I’m now a first-year mechanical engineering student at Worcester
           Polytechnic Institute in Massachusetts.
         </p>
         <p>
@@ -75,6 +83,19 @@ const contacts = [
                 </dd>
               </div>
             ))
+          }
+          {
+            site.orcid && (
+              <div>
+                <dt class="mono">ORCID iD</dt>
+                <dd>
+                  <a class="text-link orcid" href={site.orcid} rel="me noopener">
+                    <OrcidIcon />
+                    <span>https://orcid.org/<wbr /><span class="nowrap">{site.orcid.replace('https://orcid.org/', '')}</span></span>
+                  </a>
+                </dd>
+              </div>
+            )
           }
         </dl>
         <p class="hand reach">email is the quickest way to reach me</p>
@@ -144,6 +165,17 @@ const contacts = [
   dt {
     font-size: 12.5px;
     color: var(--ink-3);
+  }
+  .orcid {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .orcid .nowrap {
+    white-space: nowrap;
+  }
+  .orcid :global(.orcid-icon) {
+    margin-top: 0.2em;
   }
   dd {
     margin: 0;

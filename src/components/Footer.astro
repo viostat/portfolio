@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import OrcidIcon from './OrcidIcon.astro';
 const year = new Date().getFullYear();
 ---
 
@@ -26,6 +27,13 @@ const year = new Date().getFullYear();
       {site.linkedin && (
         <li>
           <a class="ink-link" href={site.linkedin} rel="me noopener">LinkedIn</a>
+        </li>
+      )}
+      {site.orcid && (
+        <li>
+          <a class="ink-link orcid" href={site.orcid} rel="me noopener" aria-label={`ORCID iD ${site.orcid}`}>
+            <OrcidIcon />ORCID
+          </a>
         </li>
       )}
     </ul>
@@ -65,6 +73,11 @@ const year = new Date().getFullYear();
   }
   .links .ink-link {
     font-size: 14px;
+  }
+  .links .orcid {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   @media (max-width: 520px) {
     .places {

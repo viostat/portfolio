@@ -18,9 +18,9 @@ private. Nothing on this list appears on the public site as a placeholder.
     switched on).
   - `projects/lower-rocket-coupling.mdx`: check that the club is happy with the CAD diagram, the bending plot and the
     calculation-sheet findings being public. I kept teammates unnamed.
-- [ ] **Rössler-system investigation** (`math_ia_rossler (2).pdf`): not published. It carries no name, is a second
-  Math AA HL IA for the same session as the airsoft one, and its author describes himself as "the Turkey Champion in
-  physics". If it is yours, say so and it can become a page (its figures are ready to extract).
+- [ ] **Rössler page** (`research/rossler-chaos.mdx`): the section "Perturbing the parameters" says the parameter
+  fits (0.133, 0.167, 0.232) follow the early transient, and that the c > b > a ranking doesn't hold. That reading
+  comes from your own plots; check you agree.
 - [ ] **FRC page**: add your specific contributions (mechanisms you designed, the season, what changed because of it)
   and any photos of your own team's robot that you can share. The current photo is a licensed photo of another event.
 

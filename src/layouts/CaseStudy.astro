@@ -7,6 +7,9 @@ import Base from './Base.astro';
 import KatexStyles from '../components/KatexStyles.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import '../styles/prose.css';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { article } from '../lib/jsonld';
 
 interface MetaRow {
   label: string;
@@ -22,12 +25,23 @@ interface Props {
   draft?: boolean;
   prev?: { href: string; title: string };
   next?: { href: string; title: string };
+  /** Publication date for structured data. */
+  date?: Date;
+  /** Thumbnail, used as the page's share image and in structured data. */
+  image?: ImageMetadata;
+  tags?: string[];
 }
-const { title, summary, description, section, meta, headings, draft, prev, next } = Astro.props;
+const { title, summary, description, section, meta, headings, draft, prev, next, date, image, tags } = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage = image ? (await getImage({ src: image, width: 1200, format: 'jpg' })).src : undefined;
+const shareImageUrl = shareImage ? new URL(shareImage, Astro.site).href : undefined;
+const jsonLd = date
+  ? [article({ url: pageUrl, headline: title, description, date, image: shareImageUrl, keywords: tags })]
+  : [];
 const rows = meta.filter((m) => m.value);
 ---
 
-<Base title={title} description={description} type="article">
+<Base title={title} description={description} type="article" image={shareImage} jsonLd={jsonLd}>
   <KatexStyles />
   <article class="case wrap">
     <header class="case-head">

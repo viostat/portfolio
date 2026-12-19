@@ -10,6 +10,7 @@ for (const item of nav) {
   visible.push(item);
 }
 const isActive = (href: string) => {
+  if (href === '/') return path === '/';
   const h = href.replace(/\/+$/, '');
   return path === h || path.startsWith(h + '/');
 };
@@ -195,12 +196,20 @@ const isActive = (href: string) => {
     }
   }
 
-  @media (max-width: 350px) {
+  @media (max-width: 440px) {
     .primary a {
       font-size: 14px;
     }
     .primary ul {
-      gap: 11px;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 360px) {
+    .primary a {
+      font-size: 12.5px;
+    }
+    .primary ul {
+      gap: 9px;
     }
   }
 </style>
