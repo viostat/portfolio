@@ -8,12 +8,12 @@ const projects = (await published('projects')).sort(byDateDesc);
 const hasResearch = (await published('research')).length > 0;
 ---
 
-<Base title="Projects" description="Engineering and software projects by Aidan Erguner, each with a write-up of the model, the decisions and what didn't work.">
+<Base title="Projects" description="Engineering and software projects by Aidan Erguner. Each one has a write-up of the model, the decisions and what didn't work.">
   <div class="wrap">
     <header class="page-head">
       <h1 class="page-title">Projects</h1>
       <p class="page-intro">
-        Things I have designed, built or written. Each one links to a longer write-up: the problem, the model, the decisions,
+        Things I have designed, built or written. Each one links to a longer write-up: the problem, the model, the decisions
         and the parts that didn’t work.
       </p>
     </header>
@@ -23,7 +23,7 @@ const hasResearch = (await published('research')).length > 0;
     {
       hasResearch && (
         <p class="more">
-          Mathematical work, and investigations written up as papers, are under{' '}
+          Mathematical work and investigations written up as papers are under{' '}
           <a class="text-link" href="/research/">
             Research
           </a>

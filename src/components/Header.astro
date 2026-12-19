@@ -1,5 +1,4 @@
 ---
-import HomeMark from './HomeMark.astro';
 import { nav } from '../data/site';
 import { hasPublished } from '../lib/content';
 
@@ -17,11 +16,7 @@ const isActive = (href: string) => {
 ---
 
 <header class="site-header">
-  <div class="h-left">
-    <a href="/" class="logo-link" aria-label="Home" title="Home" aria-current={path === '/' ? 'page' : undefined}>
-      <HomeMark />
-    </a>
-  </div>
+  <div class="h-left" aria-hidden="true"></div>
 
   <nav class="primary" aria-label="Primary">
     <ul>
@@ -76,15 +71,6 @@ const isActive = (href: string) => {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-
-  .logo-link {
-    display: block;
-    border-radius: 50%;
-    transition: transform var(--med) var(--ease);
-  }
-  .logo-link:hover {
-    transform: translateY(-1px);
   }
 
   .primary ul {
@@ -171,22 +157,15 @@ const isActive = (href: string) => {
 
   @media (max-width: 720px) {
     .site-header {
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas:
-        'logo tools'
-        'nav nav';
-      row-gap: 10px;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
       padding-top: 18px;
     }
     .h-left {
-      grid-area: logo;
-    }
-    .h-right {
-      grid-area: tools;
+      display: none;
     }
     .primary {
-      grid-area: nav;
-      justify-self: center;
+      justify-self: start;
     }
     .primary ul {
       gap: clamp(14px, 4.6vw, 24px);

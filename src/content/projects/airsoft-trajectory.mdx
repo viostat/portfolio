@@ -10,9 +10,9 @@ tools: [Python, NumPy, Matplotlib]
 status: Completed
 result: Closed form within 0.9 mm of RK4 over a 30 m flight
 tags: [Python, ODEs, Numerical methods, Mathematical modelling]
-thumbnail: ../../assets/projects/airsoft/trajectory.png
-thumbnailAlt: Two plots of speed and height against distance for an airsoft BB, where the analytical and numerical curves overlap exactly.
-thumbnailKind: plot
+thumbnail: ../../assets/projects/airsoft/cover-bbs.jpg
+thumbnailAlt: Six white 6 mm airsoft BBs on a wooden table.
+thumbnailKind: photo
 featured: false
 order: 6
 ---
@@ -94,3 +94,5 @@ I also turned the error into a probability. Assuming a shot lands at a random po
 - **Hop-up.** Almost every airsoft gun puts backspin on the BB with a rubber nub in the barrel. The resulting Magnus lift can make a BB rise before it drops. Including it adds a lift term and an equation for the spin, which breaks the separable solution, so a drag-only model can't capture the effect that matters most in real airsoft.
 - **Model checked against model.** RK4 verifies the *approximation*, not the *physics*. I never measured a real BB's flight, so the 0.9 mm figure says how close the formula is to the full drag model, not how close either is to reality. A high-speed camera or a row of paper screens would test the drag model itself.
 - **Constant drag coefficient.** $C_d$ changes with Reynolds number as the BB slows down. 0.47 is a textbook value for a smooth sphere, not a measurement.
+
+*Cover photo of airsoft BBs from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:GGairsoftpellets.jpg) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). I cropped and toned it.*
