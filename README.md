@@ -45,7 +45,7 @@ src/
   content.config.ts     the fields each kind of entry accepts
   data/site.ts          name, email, GitHub, LinkedIn, résumé, navigation
   assets/               images that go through Astro's optimiser (put project photos here)
-  components/           page parts; sketches/ holds the hand-drawn SVG figures
+  components/           page parts; sketches/ holds the build-time r(n) plot (computed data, not a drawing)
   layouts/              Base (every page) and CaseStudy (projects, research, notes)
   lib/                  small helpers: IK solver, primes, 2-opt, sounds, formatting
   pages/                one file per route
@@ -69,8 +69,8 @@ scripts/og.html         source of public/og.png (`npm run og` regenerates it wit
    | `result` | Optional one-line outcome. Only real, documented results. |
    | `tags` | Pills on the project row. |
    | `thumbnail` | Path to an image in `src/assets/…`, e.g. `../../assets/projects/x/cover.jpg`. |
-   | `sketch` | Use a built-in drawing instead (`route`, `fourbar`, `atwood`, `rn`). |
-   | `thumbnailAlt`, `thumbnailKind` | Alt text, and `photo` / `cad` / `plot` / `screenshot` / `illustration`. Illustrations are labelled as such. |
+   | `sketch` | Only `rn`: the build-time r(n) plot for the primes entry. Everything else uses a real image. |
+   | `thumbnailAlt`, `thumbnailKind` | Alt text, and `photo` / `cad` / `plot` / `screenshot` / `illustration`. Photos fill the frame; plots, CAD and screenshots are shown whole. |
    | `links` | `[{ label: Code, href: https://… }]`. Only real, public links. |
    | `featured`, `order` | Featured entries appear on the homepage, lowest `order` first (three are shown). |
    | `draft` | `true` hides it from the public site. |
@@ -83,12 +83,14 @@ scripts/og.html         source of public/og.png (`npm run og` regenerates it wit
 
 ```mdx
 <Figure src={photo} alt="…" kind="photo" caption="What the reader should notice." source="Where it came from" />
-<Figure sketch="fourbar" kind="illustration" caption="…" />
 <Equation n="1" tex="E = mc^2" />          {/* numbered display equation */}
 <Note>A handwritten margin note.</Note>
 <TechnicalCaption label="Table 1.">…</TechnicalCaption>
 <ProjectGallery images={[{ src: a, alt: '…' }, { src: b, alt: '…' }]} />
 ```
+
+Images from other people need a licence that allows reuse (e.g. Wikimedia Commons, CC BY or CC BY-SA) and a
+credit with links in the caption, as on the FRC page. Note in the caption if you edited the image.
 
 Import images at the top of the file: `import photo from '../../assets/projects/x/photo.jpg';`. Figures number
 themselves (Fig. 1, Fig. 2…). Inline maths is `$…$` and display maths is `$$…$$` (KaTeX). Fenced code blocks are

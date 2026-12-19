@@ -148,7 +148,14 @@
   padding: 7px 12px 7px 0;
   text-align: left;
   vertical-align: top;
+}
+/* headers and the first (label) column stay on one line; longer text cells may wrap */
+.prose th,
+.prose td:first-child {
   white-space: nowrap;
+}
+.prose td {
+  min-width: 6ch;
 }
 .prose th {
   font-weight: 500;

@@ -14,7 +14,7 @@ thumbnail: ../../assets/projects/atwood/model-comparison.jpg
 thumbnailAlt: Plot of measured acceleration over time with two model curves, constant flow and coupled flow.
 thumbnailKind: plot
 featured: true
-order: 3
+order: 4
 ---
 
 import setup from '../../assets/projects/atwood/setup.jpg';
@@ -22,7 +22,7 @@ import calibration from '../../assets/projects/atwood/calibration.jpg';
 import comparison from '../../assets/projects/atwood/model-comparison.jpg';
 import residuals from '../../assets/projects/atwood/residuals.jpg';
 
-> **Archived.** I did this investigation in 2025 as my IB Physics Extended Essay. The original code and most of the raw data are no longer available, so the figures below are reproduced from my presentation of the work and can't be re-analysed. Read it as a student investigation, not validated research. The second half of this page explains why.
+> **Archived.** I did this investigation in 2025. What survives is my written report: the derivations, the calibration data, the smoothed accelerometer data and the figures. The code that produced the figures is gone. The listing in the report is a generic version with example values, not the run I analysed. Read this as a student investigation, not validated research. The second half of this page explains why.
 
 ## The question
 
@@ -53,14 +53,14 @@ $$
 **Coupled flow.** The state $S = (x, v, m_1)$ evolves as
 
 $$
-\dot x = v, \qquad
-\dot v = g\,\frac{m_1 - m_2}{m_1 + m_2}, \qquad
-\dot m_1 = -c_0 \sqrt{\frac{2m_2}{m_1 + m_2}},
+\begin{aligned}
+\dot x &= v, \\
+\dot v &= g\,\frac{m_1 - m_2}{m_1 + m_2}, \\
+\dot m_1 &= -c_0 \sqrt{\frac{2m_2}{m_1 + m_2}},
+\end{aligned}
 $$
 
 which has no closed-form solution, so I solved it numerically.
-
-<Figure sketch="atwood" kind="illustration" caption="Free-body sketch of the system. Tension T acts up on both masses and weight acts down. The container loses mass through its base." maxWidth={520} />
 
 ## Apparatus
 
@@ -91,7 +91,7 @@ A straight line shows the discharge rate doesn't depend on how full the containe
 
 ## Numerical solution
 
-I wrote the solver in Python. My presentation described it as fourth-order Runge–Kutta, chosen over Euler's method because Euler's error builds up quickly in tightly coupled equations. In fact the code called SciPy's `solve_ivp` with its default `RK45` method: an adaptive-step Runge–Kutta 4(5) pair, evaluated at 500 time points. I checked it against the closed-form constant-flow solution before using it on the coupled system.
+I wrote the solver in Python. My report described it as fourth-order Runge–Kutta, chosen over Euler's method because Euler's error builds up quickly in tightly coupled equations. In fact the code called SciPy's `solve_ivp` with its default `RK45` method, an adaptive-step Runge–Kutta 4(5) pair. I checked it against the closed-form constant-flow solution before using it on the coupled system.
 
 ## Results
 
@@ -125,7 +125,7 @@ In 2025 I concluded that the coupled model removed a systematic bias, with 41% l
 Looking at the same figures now, five problems stand out.
 
 - **The effect is far smaller than the noise.** Over a 0.7 s window at 9 g/s, the container loses about 6 g of sand. With accelerations around 1.5 m/s², the coupled model changes that by less than a tenth: about half a gram. For any plausible masses of a few hundred grams, that shifts the predicted acceleration by roughly 0.01 m/s², at the very end of the window. The raw accelerometer points scatter by ±0.5 m/s² or more. Identical $R^2$ values say the same thing: the data can't tell these models apart.
-- **The curves disagree in the wrong place.** Two models started from the same state should agree at the beginning and drift apart over time. In the comparison plot, the two model curves are furthest apart at the start and almost meet at the end. That suggests most of the RMSE gap came from how each curve was fitted or offset, not from the physics I set out to test. Without the code, I can't check.
+- **The curves disagree in the wrong place.** Two models started from the same state should agree at the beginning and drift apart over time. In the comparison plot, the two model curves are furthest apart at the start and almost meet at the end. That suggests most of the RMSE gap came from how each curve was fitted or offset, not from the physics I set out to test. Without the code, I can't check. The surviving listing doesn't settle it either. It includes a pulley-friction term and a pulley-inertia term, both switched on with example values, while the report describes both models as using an ideal pulley.
 - **The key assumption was never measured.** The whole model rests on flow scaling with $\sqrt{g - a}$ inside an accelerating container, and on the flow adjusting instantly as $a$ changes. I assumed both.
 - **Missing physics.** The model ignores the pulley's rotational inertia and bearing friction, and the momentum carried away by sand leaving the orifice. All three are probably small, but I never estimated them.
 - **A slip in the equations.** In the system as I wrote it up, the position equation used the closed-form velocity from the constant-flow model instead of the state variable $v$. It doesn't affect the acceleration comparison, but it is exactly the kind of error a reviewer should catch.
@@ -139,6 +139,6 @@ On top of that, the analysis rests on a single run with no repeats and no uncert
 - **Get cleaner kinematics.** A rotary encoder on the pulley gives position directly, instead of a noisy acceleration that has to be smoothed.
 - **Model and calibrate the pulley.** Measure its inertia and friction with constant masses first, then include them.
 - **Separate fitting from testing.** Fit any free parameters on one set of runs, evaluate on another, repeat trials and report uncertainty.
-- **Keep the code and raw data under version control.** Losing them is why this page can only describe the analysis instead of rerunning it.
+- **Keep the code and raw data under version control.** Losing the analysis code is why this page can only describe the analysis instead of rerunning it.
 
 The question still interests me, and I think a redesigned experiment could answer it. This version mostly taught me the difference between a model that fits and a model that has been tested.

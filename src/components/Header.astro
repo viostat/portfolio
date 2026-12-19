@@ -1,5 +1,5 @@
 ---
-import Logo from './Logo.astro';
+import HomeMark from './HomeMark.astro';
 import { nav } from '../data/site';
 import { hasPublished } from '../lib/content';
 
@@ -17,8 +17,8 @@ const isActive = (href: string) => {
 
 <header class="site-header">
   <div class="h-left">
-    <a href="/" class="logo-link" aria-label="Aidan Erguner — home" aria-current={path === '/' ? 'page' : undefined}>
-      <Logo />
+    <a href="/" class="logo-link" aria-label="Home" title="Home" aria-current={path === '/' ? 'page' : undefined}>
+      <HomeMark />
     </a>
   </div>
 
@@ -52,15 +52,6 @@ const isActive = (href: string) => {
         </g>
       </svg>
     </button>
-    <a class="icon-btn" href="/rss.xml" aria-label="RSS feed of new work" title="RSS feed">
-      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-          <path d="M5.2 11.1c4.3-.1 7.8 3.4 7.7 7.7" />
-          <path d="M5.3 5.4c7.5-.1 13.4 5.9 13.3 13.4" />
-        </g>
-        <circle cx="6.1" cy="17.9" r="1.35" fill="currentColor" />
-      </svg>
-    </a>
   </div>
 </header>
 
@@ -92,7 +83,7 @@ const isActive = (href: string) => {
     transition: transform var(--med) var(--ease);
   }
   .logo-link:hover {
-    transform: rotate(-6deg);
+    transform: translateY(-1px);
   }
 
   .primary ul {

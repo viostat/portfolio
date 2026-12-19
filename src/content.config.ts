@@ -10,8 +10,8 @@ import { z } from 'astro/zod';
 
 const link = z.object({ label: z.string(), href: z.string() });
 
-/** Built-in SVG sketches that can stand in for a thumbnail when no real image exists. */
-export const sketchNames = ['atwood', 'route', 'fourbar', 'rn'] as const;
+/** Build-time plots of real computed data that can stand in for a thumbnail (see components/Sketch.astro). */
+export const sketchNames = ['rn'] as const;
 const sketch = z.enum(sketchNames);
 
 const projectStatus = z.enum(['Completed', 'Ongoing', 'In progress', 'Archived']);

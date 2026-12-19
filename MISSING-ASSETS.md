@@ -5,15 +5,24 @@ private. Nothing on this list appears on the public site as a placeholder.
 
 ## To review now
 
-- [ ] **Read the retrospective sections written in your voice** and change anything you disagree with:
-  - `projects/variable-mass-atwood.mdx`, sections "What failed" and "How I would redesign it" (the effect-size
-    estimate, the observation that the model curves are furthest apart at t ≈ 0.1 s, the position-equation slip in the
-    slides, and that the code used SciPy's adaptive RK45 rather than a fixed-step RK4).
-  - `projects/busroute.mdx`, section "Limitations" (assignment by list order, the symmetric 2-opt formula on an
-    asymmetric matrix, the single Distance Matrix request, no departure time). These come from reading
-    `RoutingService.java` in the Java version.
-- [ ] **FRC page**: the team results table comes from your CV. Add your specific contributions (mechanisms you
-  designed, the season, what changed because of it) and any CAD renders or photos you have permission to share.
+- [ ] **Read the parts written in your voice** and change anything you disagree with:
+  - `projects/busroute.mdx`, "Limitations": the asymmetric 2-opt comparison, the last stop never moving, unreachable
+    students silently left off the sheet, and capacity not being used in routing. All come from reading the
+    `ArrangeRoutes` code in your documentation.
+  - `projects/youngs-modulus-cantilever.mdx`, "What to be careful about": the large-deflection (elastica) check, which
+    says a ruler with E = 206 GPa should have sagged about 12 cm at 350 g, not 15.9 cm, and should have curved. Also,
+    privately: the best-fit gradient 0.4257 lies outside your own max/min gradient range (0.4300 to 0.4433), so the
+    max/min lines in that analysis are probably mislabelled or miscomputed.
+  - `projects/variable-mass-atwood.mdx`, "What failed" and "How I would redesign it" (the effect-size estimate, curves
+    furthest apart at the start, and the listing in your report using example values with pulley friction and inertia
+    switched on).
+  - `projects/lower-rocket-coupling.mdx`: check that the club is happy with the CAD diagram, the bending plot and the
+    calculation-sheet findings being public. I kept teammates unnamed.
+- [ ] **Rössler-system investigation** (`math_ia_rossler (2).pdf`): not published. It carries no name, is a second
+  Math AA HL IA for the same session as the airsoft one, and its author describes himself as "the Turkey Champion in
+  physics". If it is yours, say so and it can become a page (its figures are ready to extract).
+- [ ] **FRC page**: add your specific contributions (mechanisms you designed, the season, what changed because of it)
+  and any photos of your own team's robot that you can share. The current photo is a licensed photo of another event.
 
 ## Content that exists but couldn't be published
 
@@ -23,8 +32,8 @@ private. Nothing on this list appears on the public site as a placeholder.
 | LinkedIn URL | Not found anywhere in the source material. | `linkedin` in `src/data/site.ts` |
 | Portrait photo | The only photo available was passport-style. | `showPhoto` in `src/data/site.ts` |
 | Primes manuscript PDF and code | The LaTeX source was available, but no public PDF or repository link. | `links` in `research/primes-plus-palindromes.mdx` |
-| BusRoute screenshots and public repository | None available; the repository isn't public. | `src/assets/projects/busroute/`, `links` |
-| Atwood raw data and code | Lost, as the page says. If you find them, the analysis can be re-run and the page updated. | — |
+| BusRoute public repository | The repository isn't public, and the code in your documentation contains a hard-coded Google Maps API key. Rotate or restrict that key before ever publishing the code. | `links` in `projects/busroute.mdx` |
+| Atwood analysis code | Lost, as the page says; the report has the calibration and smoothed data but only a generic listing. | — |
 | Enerjisa internship details | Only the title and dates are known. What did you build? | `src/content/work/enerjisa.md` |
 | Awards (MIT EWB, Harvard Physics and Math Bowls) | Listed on the old site without details; left out until confirmed with year and result. | Work page, or a new section |
 
@@ -33,11 +42,9 @@ private. Nothing on this list appears on the public site as a placeholder.
 Run `npm run dev:drafts` to see them. Each needs real content before you set `draft: false`.
 
 - `projects/adaptive-robot-dynamics.mdx`: publish only what you implemented and tested yourself.
-- `projects/wpi-high-power-rocketry.mdx`: your documented contributions only; no flight claims until a flight is
-  documented.
 - `projects/neural-network-from-scratch.mdx`, `stockpath-lab.mdx`, `forest-fire-simulator.mdx`,
-  `ellipse-perimeter.mdx`, `airsoft-trajectory.mdx`, `youngs-modulus-cantilever.mdx`: descriptions taken from the
-  CV or the old site. Add figures, method and code links, and confirm any numbers.
+  `ellipse-perimeter.mdx`: descriptions taken from the CV or the old site. Add figures, method and code links, and
+  confirm any numbers.
 
 ## Infrastructure
 

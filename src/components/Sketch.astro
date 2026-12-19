@@ -1,7 +1,5 @@
 ---
-import AtwoodSketch from './sketches/AtwoodSketch.astro';
-import RouteSketch from './sketches/RouteSketch.astro';
-import FourBarSketch from './sketches/FourBarSketch.astro';
+/* Build-time plots that can stand in for a thumbnail or figure. Only real computed data, no drawings. */
 import RnPlot from './sketches/RnPlot.astro';
 
 interface Props {
@@ -9,7 +7,7 @@ interface Props {
   variant?: 'thumb' | 'figure';
 }
 const { name, variant = 'thumb' } = Astro.props;
-const map = { atwood: AtwoodSketch, route: RouteSketch, fourbar: FourBarSketch, rn: RnPlot } as const;
+const map = { rn: RnPlot } as const;
 const Component = map[name as keyof typeof map];
 ---
 
